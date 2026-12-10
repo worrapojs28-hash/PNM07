@@ -29,6 +29,22 @@ const DEFAULT_FUELS = [
 // verified=false หมายถึงผู้ดูแลระบบควรตรวจทานกับประกาศฉบับจริงแล้วกดยืนยันในหน้าตั้งค่า
 const REF_GASOHOL = 'ประกาศ ธพ. เรื่อง กำหนดลักษณะและคุณภาพของน้ำมันแก๊สโซฮอล์ (แก้ไขถึงฉบับที่ 3 พ.ศ. 2567)';
 const REF_DIESEL = 'ประกาศ ธพ. เรื่อง กำหนดลักษณะและคุณภาพของน้ำมันดีเซล พ.ศ. 2567 และฉบับแก้ไข';
+const REF_DIESEL_8 = 'ประกาศ ธพ. เรื่อง กำหนดลักษณะและคุณภาพของน้ำมันดีเซล (ฉบับที่ 8) พ.ศ. 2569 (ราชกิจจานุเบกษา 10 มิ.ย. 2569)';
+// ประกาศ ธพ. เรื่อง กำหนดลักษณะและคุณภาพของน้ำมันดีเซล (ฉบับที่ 8) พ.ศ. 2569 ลงวันที่ 5 มิ.ย. 2569
+// รายการ 17 ไบโอดีเซลประเภทเมทิลเอสเตอร์ของกรดไขมัน (% vol, วิธีทดสอบ EN 14078)
+//   ตั้งแต่ 14 มิ.ย. 2569: ดีเซลหมุนเร็วธรรมดา 6.6–7 · บี 20 19–20
+//   ตั้งแต่ 14 ก.ย. 2569 เป็นต้นไป: ดีเซลหมุนเร็วธรรมดา 5.0–7 · บี 20 19–20
+// ฉบับที่ 8 ยกเลิกความในรายการ 17 ที่แก้ไขโดยฉบับที่ 3 พ.ศ. 2567 และฉบับที่ 5 พ.ศ. 2569 (ลงวันที่ 12 มี.ค. 2569)
+const SPEC_VERSION = 1; // เพิ่มเลขนี้ทุกครั้งที่เพิ่มชุดเกณฑ์ใหม่ด้านล่าง
+const SPEC_2569_08 = [
+  { id: 'b7-fame-2569a', fuel: 'Diesel (B7)',  test: 'fame', min: 6.6, max: 7,  from: '2026-03-14', to: '2026-06-13', ref: 'ประกาศ ธพ. เรื่อง กำหนดลักษณะและคุณภาพของน้ำมันดีเซล (ฉบับที่ 5) พ.ศ. 2569 ลงวันที่ 12 มี.ค. 2569', verified: false },
+  { id: 'b7-fame-2569b', fuel: 'Diesel (B7)',  test: 'fame', min: 6.6, max: 7,  from: '2026-06-14', to: '2026-09-13', ref: REF_DIESEL_8, verified: true },
+  { id: 'b7-fame-2569c', fuel: 'Diesel (B7)',  test: 'fame', min: 5,   max: 7,  from: '2026-09-14', to: '',           ref: REF_DIESEL_8, verified: true },
+  { id: 'b20-fame-2569', fuel: 'Diesel (B20)', test: 'fame', min: 19,  max: 20, from: '2026-06-14', to: '',           ref: REF_DIESEL_8, verified: true },
+];
+// ชุดเกณฑ์ที่แอดมินกดเพิ่มเข้าฐานข้อมูลได้ (เมื่อเคยบันทึกเกณฑ์ไว้แล้ว ค่าใหม่ในโค้ดจะไม่ทับอัตโนมัติ)
+const SPEC_UPDATES = [{ version: 1, title: 'ประกาศ ธพ. น้ำมันดีเซล (ฉบับที่ 8) พ.ศ. 2569: สัดส่วน FAME ของ B7 และ B20', rows: SPEC_2569_08 }];
+
 const DEFAULT_CRITERIA = [
   { id: 'g91-ron',  fuel: 'Gasohol 91',    test: 'ron',     min: 91,   max: null, from: '', to: '', ref: REF_GASOHOL, verified: false },
   { id: 'g91-eth',  fuel: 'Gasohol 91',    test: 'ethanol', min: 9,    max: 10,   from: '', to: '', ref: REF_GASOHOL, verified: false },
@@ -41,8 +57,7 @@ const DEFAULT_CRITERIA = [
   { id: 'b7-flash', fuel: 'Diesel (B7)',   test: 'flash',   min: 52,   max: null, from: '', to: '', ref: REF_DIESEL, verified: false },
   { id: 'b7-s',     fuel: 'Diesel (B7)',   test: 'sulfur',  min: null, max: 10,   from: '', to: '', ref: REF_DIESEL + ' (มาตรฐานยูโร 5)', verified: false },
   { id: 'b7-fame',  fuel: 'Diesel (B7)',   test: 'fame',    min: 5,    max: 7,    from: '', to: '', ref: REF_DIESEL + ' (ฉบับที่ 3 พ.ศ. 2567)', verified: false },
-  { id: 'b7-fame-2569a', fuel: 'Diesel (B7)', test: 'fame', min: 6.6,  max: 7,    from: '2026-03-14', to: '2026-06-13', ref: 'ประกาศ ธพ. ปรับสัดส่วนเมทิลเอสเตอร์ชั่วคราว 14 มี.ค.–13 มิ.ย. 2569', verified: false },
-  { id: 'b7-fame-2569b', fuel: 'Diesel (B7)', test: 'fame', min: 6.6,  max: 7,    from: '2026-06-14', to: '2026-09-13', ref: 'มติ กบง. คงสัดส่วน B7 14 มิ.ย.–13 ก.ย. 2569', verified: false },
+  ...SPEC_2569_08,
   { id: 'b20-flash', fuel: 'Diesel (B20)', test: 'flash',   min: 52,   max: null, from: '', to: '', ref: REF_DIESEL, verified: false },
   { id: 'b20-s',    fuel: 'Diesel (B20)',  test: 'sulfur',  min: null, max: 10,   from: '', to: '', ref: REF_DIESEL + ' (มาตรฐานยูโร 5)', verified: false },
 ];

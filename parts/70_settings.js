@@ -1,6 +1,8 @@
 // ---------------------------------------------------------------- ตั้งค่า บัญชี และผู้ดูแลระบบ
 function currentSettings() {
-  return { ...(S.settings || {}), unitName: unitName(), casePrefix: casePrefix(), fuels: clone(fuels()), criteria: clone(criteria()) };
+  const usingDefaults = !Array.isArray(S.settings?.criteria);
+  return { ...(S.settings || {}), unitName: unitName(), casePrefix: casePrefix(), fuels: clone(fuels()), criteria: clone(criteria()),
+    specVersion: usingDefaults ? SPEC_VERSION : (S.settings?.specVersion || 0) };
 }
 function saveSettings(patch, summary) {
   const next = stamp({ ...currentSettings(), ...patch });
@@ -14,6 +16,7 @@ function viewSettings(view, update) {
   const m = S.member;
   view.innerHTML = `<div id="settings-root" class="stack">
     <h1>ตั้งค่า</h1>
+    ${isAdmin() ? specNotice() : ''}
     <section class="card"><h2>บัญชีของฉัน</h2>
       <dl class="kv"><dt>ชื่อ</dt><dd>${esc(m.name)}</dd><dt>อีเมล</dt><dd>${esc(m.email)}</dd><dt>สิทธิ์</dt><dd>${esc(ROLES[m.role] || m.role)}</dd></dl>
       <div class="actions"><button class="btn" id="btn-csv">ส่งออก CSV ปี ${beYear(S.year)}</button>${isAdmin() ? '<button class="btn" id="btn-backup">สำรองข้อมูล (JSON)</button>' : ''}<button class="btn ghost" id="btn-logout">ออกจากระบบ</button></div>
@@ -56,6 +59,7 @@ function viewSettings(view, update) {
   $('#btn-backup')?.addEventListener('click', backupJSON);
   drawCriteria();
   if (!isAdmin()) return;
+  $('#spec-apply')?.addEventListener('click', applySpecUpdates);
 
   $('#unit-form').addEventListener('submit', e => {
     e.preventDefault();
@@ -208,4 +212,30 @@ async function backupJSON() {
     const data = { format: 'pnm07-backup/1', year: S.year, exportedAt: new Date().toISOString(), by: S.member.email, settings: strip(currentSettings()), cases: S.cases.map(strip), samples: S.samples.map(strip), custody: custody.map(strip), note: 'ไม่รวมไฟล์ภาพ (ภาพอยู่ใน Firestore คอลเลกชัน photos)' };
     downloadText(`สำรองข้อมูล-${beYear(S.year)}-${todayISO()}.json`, JSON.stringify(data, null, 1), 'application/json');
   } catch (e) { toast('สำรองข้อมูลไม่สำเร็จ: ' + errText(e), 'error'); }
+}
+
+// ---------- ชุดเกณฑ์จากประกาศใหม่ที่ยังไม่อยู่ในฐานข้อมูล ----------
+function pendingSpecUpdates() {
+  if (!Array.isArray(S.settings?.criteria)) return []; // ใช้ค่าในโค้ดอยู่แล้ว
+  const v = S.settings.specVersion || 0;
+  return SPEC_UPDATES.filter(u => u.version > v);
+}
+function specNotice() {
+  const ups = pendingSpecUpdates();
+  if (!ups.length) return '';
+  return `<section class="card notice"><h2>มีเกณฑ์ตามประกาศใหม่</h2>
+    <ul class="small">${ups.map(u => `<li>${esc(u.title)}</li>`).join('')}</ul>
+    <p class="small muted">กดอัปเดตเพื่อเพิ่ม/แทนที่เฉพาะแถวเกณฑ์ของประกาศนี้ แถวอื่นที่ตั้งไว้ยังอยู่เหมือนเดิม</p>
+    <button class="btn primary" id="spec-apply">อัปเดตเกณฑ์</button></section>`;
+}
+function applySpecUpdates() {
+  const ups = pendingSpecUpdates();
+  if (!ups.length) return;
+  let list = clone(criteria());
+  for (const u of ups) for (const row of u.rows) {
+    const i = list.findIndex(x => x.id === row.id);
+    if (i >= 0) list[i] = clone(row); else list.push(clone(row));
+  }
+  saveSettings({ criteria: list, specVersion: Math.max(...ups.map(u => u.version)) }, 'อัปเดตเกณฑ์: ' + ups.map(u => u.title).join('; '));
+  render();
 }

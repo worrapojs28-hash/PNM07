@@ -112,6 +112,7 @@ function bindFilters(view, onChange) {
 function viewList(view) {
   const focused = document.activeElement?.id === 'q';
   view.innerHTML = `
+    ${isAdmin() && pendingSpecUpdates().length ? '<a class="notice-link" href="#settings">มีเกณฑ์ตามประกาศ ธพ. ฉบับใหม่ ยังไม่ได้อัปเดต › ไปที่ตั้งค่า</a>' : ''}
     <div class="head-row"><h1>เคสตรวจเก็บตัวอย่าง</h1><select id="year" class="sel-year" aria-label="ปี">${yearOptions()}</select></div>
     ${filterBar()}
     <div id="results"></div>`;

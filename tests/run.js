@@ -255,6 +255,31 @@ const ok = (cond, msg) => { console.log((cond ? '  ✓ ' : '  ✗ ') + msg); if 
   await p.click('a[data-tab=map]'); await p.waitForSelector('#map-main .leaflet-interactive');
   ok(true, 'ผู้บังคับบัญชาเห็นแผนที่');
 
+  console.log('10b) แอดมินอัปเดตเกณฑ์ตามประกาศฉบับที่ 8');
+  await p.goto(BASE + '#settings'); await p.waitForSelector('#btn-logout');
+  await p.click('#btn-logout'); await p.waitForSelector('#login');
+  await p.fill('[name=email]', 'admin@test.go.th'); await p.fill('[name=pw]', 'secret123');
+  await p.click('#lg-btn');
+  await p.waitForSelector('.tabs');
+  await p.evaluate(() => {
+    const s = window.__store.get('meta/settings');
+    s.criteria = s.criteria.filter(r => r.id !== 'b7-fame-2569c' && r.id !== 'b20-fame-2569')
+      .map(r => (r.id === 'b7-fame-2569b' ? { ...r, ref: 'มติ กบง. (เดิม)', verified: false } : r));
+    delete s.specVersion;
+    window.__store.set('meta/settings', s); window.__mockNotify();
+  });
+  await p.goto(BASE + '#cases');
+  await p.waitForSelector('.notice-link');
+  ok(true, 'แอดมินเห็นแจ้งเตือนเกณฑ์ใหม่ในหน้ารายการ');
+  await p.click('.notice-link');
+  await p.waitForSelector('#spec-apply');
+  await p.click('#spec-apply');
+  await p.waitForFunction(() => !document.querySelector('#spec-apply') && document.querySelector('#crit-list')?.textContent.includes('19–20'));
+  const crit = await p.textContent('#crit-list');
+  ok(crit.includes('(ฉบับที่ 8) พ.ศ. 2569') && !crit.includes('มติ กบง. (เดิม)'), 'อัปเดตแถว FAME เป็นประกาศฉบับที่ 8 แล้ว');
+  ok(crit.includes('ทดสอบ ประกาศใหม่'), 'เกณฑ์ที่แอดมินเพิ่มเองยังอยู่');
+  ok(await p.evaluate(() => window.__store.get('meta/settings').specVersion === 1), 'บันทึกเลขชุดเกณฑ์แล้ว');
+
   console.log('11) ตรวจรวม');
   const denied = await p.evaluate(() => window.__denied);
   ok(denied.length === 0, 'ไม่มีการเขียนที่กฎความปลอดภัยปฏิเสธ ' + JSON.stringify(denied));

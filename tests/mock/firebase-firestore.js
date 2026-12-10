@@ -140,6 +140,7 @@ function runQuery(q) {
 }
 export async function getDoc(ref) { checkRead(ref.path); return docSnap(ref.path); }
 export async function getDocs(q) { checkRead((q.path) + '/__any'); return runQuery(q.type === 'col' ? { path: q.path, constraints: [] } : q); }
+window.__mockNotify = () => notify();
 function notify() { listeners.forEach(l => { try { l(); } catch (e) { console.error(e); } }); }
 export function onSnapshot(ref, a, b, c) {
   let next = a, error = b;

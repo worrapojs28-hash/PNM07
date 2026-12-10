@@ -82,3 +82,7 @@ input[type="date"]::-webkit-calendar-picker-indicator { margin-left: 4px; }
 fieldset { min-width: 0; }
 .form, .form > *, .field { min-width: 0; max-width: 100%; }
 .sheet-body { overflow-x: hidden; }
+
+.card.notice { border-color: var(--warn); background: var(--warn-soft); }
+.card.notice ul { margin: 0; padding-left: 18px; }
+.notice-link { display: block; padding: 8px 12px; border-radius: 8px; background: var(--warn-soft); color: var(--warn); text-decoration: none; font-size: .88rem; }
