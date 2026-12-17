@@ -14,7 +14,7 @@ import {
 } from 'https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore.js';
 import { firebaseConfig } from './firebase-config.js';
 
-const APP_VERSION = '2026.12.10-1701';
+const APP_VERSION = '2026.12.17-1041';
 
 // จังหวัด > อำเภอ > ตำบล (จากชีต 'ตำบล' ของ AppSheet) — แก้ไข/เพิ่มได้
 const GEO = {"ราชบุรี": {"เมืองราชบุรี": ["หน้าเมือง", "เจดีย์หัก", "ดอนตะโก", "หนองกลางนา", "ห้วยไผ่", "คุ้งน้ำวน", "คุ้งกระถิน", "อ่างทอง", "โคกหม้อ", "สามเรือน", "พิกุลทอง", "น้ำพุ", "ดอนแร่", "หินกอง", "เขาแร้ง", "เกาะพลับพลา", "หลุมดิน", "บางป่า", "พงสวาย", "คูบัว", "ท่าราบ", "บ้านไร่"], "จอมบึง": ["จอมบึง", "ปากช่อง", "เบิกไพร", "ด่านทับตะโก", "แก้มอ้น", "รางบัว"], "สวนผึ้ง": ["สวนผึ้ง", "ป่าหวาย", "ท่าเคย", "ตะนาวศรี"], "ดำเนินสะดวก": ["ดำเนินสะดวก", "ประสาทสิทธิ์", "ศรีสุราษฎร์", "ตาหลวง", "ดอนกรวย", "ดอนคลัง", "บัวงาม", "บ้านไร่", "แพงพวย", "สี่หมื่น", "ท่านัด", "ขุนพิทักษ์", "ดอนไผ่"], "บ้านโป่ง": ["บ้านโป่ง", "ท่าผา", "กรับใหญ่", "ปากแรต", "หนองกบ", "หนองอ้อ", "ดอนกระเบื้อง", "สวนกล้วย", "นครชุมน์", "บ้านม่วง", "คุ้งพยอม", "หนองปลาหมอ", "เขาขลุง", "เบิกไพร", "ลาดบัวขาว"], "บางแพ": ["บางแพ", "วังเย็น", "หัวโพ", "วัดแก้ว", "ดอนใหญ่", "ดอนคา", "โพหัก"], "โพธาราม": ["โพธาราม", "ดอนกระเบื้อง", "หนองโพ", "บ้านเลือก", "คลองตาคต", "บ้านฆ้อง", "บ้านสิงห์", "ดอนทราย", "เจ็ดเสมียน", "คลองข่อย", "ชำแระ", "สร้อยฟ้า", "ท่าชุมพล", "บางโตนด", "เตาปูน", "นางแก้ว", "ธรรมเสน", "เขาชะงุ้ม", "หนองกวาง"], "ปากท่อ": ["ทุ่งหลวง", "วังมะนาว", "ดอนทราย", "หนองกระทุ่ม", "ปากท่อ", "ป่าไก่", "วัดยางงาม", "อ่างหิน", "บ่อกระดาน", "ยางหัก", "วันดาว", "ห้วยยางโทน"], "วัดเพลง": ["เกาะศาลพระ", "จอมประทัด", "วัดเพลง"], "บ้านคา": ["บ้านคา", "บ้านบึง", "หนองพันจันทร์"]}, "กาญจนบุรี": {"เมืองกาญจนบุรี": ["บ้านเหนือ", "บ้านใต้", "ปากแพรก", "ท่ามะขาม", "แก่งเสี้ยน", "หนองบัว", "ลาดหญ้า", "วังด้ง", "ช่องสะเดา", "หนองหญ้า", "เกาะสำโรง", "บ้านเก่า", "วังเย็น"], "ไทรโยค": ["ลุ่มสุ่ม", "ท่าเสา", "สิงห์", "ไทรโยค", "วังกระแจะ", "ศรีมงคล", "บ้องตี้"], "บ่อพลอย": ["บ่อพลอย", "หนองกุ่ม", "หนองรี", "หลุมรัง", "ช่องด่าน", "หนองกร่าง"], "ศรีสวัสดิ์": ["นาสวน", "ด่านแม่แฉลบ", "หนองเป็ด", "ท่ากระดาน", "เขาโจด", "แม่กระบุง"], "ท่ามะกา": ["พงตึก", "ยางม่วง", "ดอนชะเอม", "ท่าไม้", "ตะคร้ำเอน", "ท่ามะกา", "ท่าเรือ", "โคกตะบอง", "ดอนขมิ้น", "อุโลกสี่หมื่น", "เขาสามสิบหาบ", "พระแท่น", "หวายเหนียว", "แสนตอ", "สนามแย้", "ท่าเสา", "หนองลาน"], "ท่าม่วง": ["ท่าม่วง", "วังขนาย", "วังศาลา", "ท่าล้อ", "หนองขาว", "ทุ่งทอง", "เขาน้อย", "ม่วงชุม", "บ้านใหม่", "พังตรุ", "ท่าตะคร้อ", "รางสาลี่", "หนองตากยา"], "ทองผาภูมิ": ["ท่าขนุน", "ปิล๊อก", "หินดาด", "ลิ่นถิ่น", "ชะแล", "ห้วยเขย่ง", "สหกรณ์นิคม"], "สังขละบุรี": ["หนองลู", "ปรังเผล", "ไล่โว่"], "พนมทวน": ["พนมทวน", "หนองโรง", "ทุ่งสมอ", "ดอนเจดีย์", "พังตรุ", "รางหวาย", "หนองสาหร่าย", "ดอนตาเพชร"], "เลาขวัญ": ["เลาขวัญ", "หนองโสน", "หนองประดู่", "หนองปลิง", "หนองนกแก้ว", "ทุ่งกระบ่ำ", "หนองฝ้าย"], "ด่านมะขามเตี้ย": ["ด่านมะขามเตี้ย", "กลอนโด", "จรเข้เผือก", "หนองไผ่"], "หนองปรือ": ["หนองปรือ", "หนองปลาไหล", "สมเด็จเจริญ"], "ห้วยกระเจา": ["ห้วยกระเจา", "วังไผ่", "ดอนแสลบ", "สระลงเรือ"]}, "สุพรรณบุรี": {"เมืองสุพรรณบุรี": ["ท่าพี่เลี้ยง", "รั้วใหญ่", "ทับตีเหล็ก", "ท่าระหัด", "ไผ่ขวาง", "โคกโคเฒ่า", "ดอนตาล", "ดอนมะสังข์", "พิหารแดง", "ดอนกำยาน", "ดอนโพธิ์ทอง", "บ้านโพธิ์", "สระแก้ว", "ตลิ่งชัน", "บางกุ้ง", "ศาลาขาว", "สวนแตง", "สนามชัย", "โพธิ์พระยา", "สนามคลี"], "เดิมบางนางบวช": ["เขาพระ", "เดิมบาง", "นางบวช", "เขาดิน", "ปากน้ำ", "ทุ่งคลี", "โคกช้าง", "หัวเขา", "หัวนา", "บ่อกรุ", "วังศรีราช", "ป่าสะแก", "ยางนอน", "หนองกระทุ่ม"], "ด่านช้าง": ["หนองมะค่าโมง", "ด่านช้าง", "ห้วยขมิ้น", "องค์พระ", "วังคัน", "นิคมกระเสียว", "วังยาว"], "บางปลาม้า": ["โคกคราม", "บางปลาม้า", "ตะค่า", "บางใหญ่", "กฤษณา", "สาลี", "ไผ่กองดิน", "องครักษ์", "จรเข้ใหญ่", "บ้านแหลม", "มะขามล้ม", "วังน้ำเย็น", "วัดโบสถ์", "วัดดาว"], "ศรีประจันต์": ["ศรีประจันต์", "บ้านกร่าง", "มดแดง", "บางงาม", "ดอนปรู", "ปลายนา", "วังหว้า", "วังน้ำซับ", "วังยาง"], "ดอนเจดีย์": ["ดอนเจดีย์", "หนองสาหร่าย", "ไร่รถ", "สระกระโจม", "ทะเลบก"], "สองพี่น้อง": ["สองพี่น้อง", "บางเลน", "บางตาเถร", "บางตะเคียน", "บ้านกุ่ม", "หัวโพธิ์", "บางพลับ", "เนินพระปรางค์", "บ้านช้าง", "ต้นตาล", "ศรีสำราญ", "ทุ่งคอก", "หนองบ่อ", "บ่อสุพรรณ", "ดอนมะนาว"], "สามชุก": ["ย่านยาว", "วังลึก", "สามชุก", "หนองผักนาก", "บ้านสระ", "หนองสะเดา", "กระเสียว"], "อู่ทอง": ["อู่ทอง", "สระยายโสม", "จรเข้สามพัน", "บ้านดอน", "ยุ้งทะลาย", "ดอนมะเกลือ", "หนองโอ่ง", "ดอนคา", "พลับพลาไชย", "บ้านโข้ง", "เจดีย์", "สระพังลาน", "กระจัน"], "หนองหญ้าไซ": ["หนองหญ้าไซ", "หนองราชวัตร", "หนองโพธิ์", "แจงงาม", "หนองขาม", "ทัพหลวง"]}, "นครปฐม": {"เมืองนครปฐม": ["พระปฐมเจดีย์", "บางแขม", "พระประโทน", "ธรรมศาลา", "ตาก้อง", "มาบแค", "สนามจันทร์", "ดอนยายหอม", "ถนนขาด", "บ่อพลับ", "นครปฐม", "วังตะกู", "หนองปากโลง", "สามควายเผือก", "ทุ่งน้อย", "หนองดินแดง", "วังเย็น", "โพรงมะเดื่อ", "ลำพยา", "สระกะเทียม", "สวนป่าน", "ห้วยจรเข้", "ทัพหลวง", "หนองงูเหลือม", "บ้านยาง"], "กำแพงแสน": ["ทุ่งกระพังโหม", "กระตีบ", "ทุ่งลูกนก", "ห้วยขวาง", "ทุ่งขวาง", "สระสี่มุม", "ทุ่งบัว", "ดอนข่อย", "สระพัฒนา", "ห้วยหมอนทอง", "ห้วยม่วง", "กำแพงแสน", "รางพิกุล", "หนองกระทุ่ม", "วังน้ำเขียว"], "นครชัยศรี": ["นครชัยศรี", "บางกระเบา", "วัดแค", "ท่าตำหนัก", "บางแก้ว", "ท่ากระชับ", "ขุนแก้ว", "ท่าพระยา", "พะเนียด", "บางระกำ", "โคกพระเจดีย์", "ศรีษะทอง", "แหลมบัว", "ศรีมหาโพธิ์", "สัมปทวน", "วัดสำโรง", "ดอนแฝก", "ห้วยพลู", "วัดละมุด", "บางพระ", "บางแก้วฟ้า", "ลานตากฟ้า", "งิ้วราย", "ไทยาวาส"], "ดอนตูม": ["สามง่าม", "ห้วยพระ", "ลำเหย", "ดอนพุทรา", "บ้านหลวง", "ดอนรวก", "ห้วยด้วน", "ลำลูกบัว"], "บางเลน": ["บางเลน", "บางปลา", "บางหลวง", "บางภาษี", "บางระกำ", "บางไทรป่า", "หินมูล", "ไทรงาม", "ดอนตูม", "นิลเพชร", "บัวปากท่า", "คลองนกกระทุง", "นราภิรมย์", "ลำพญา", "ไผ่หูช้าง"], "สามพราน": ["ท่าข้าม", "ทรงคนอง", "หอมเกร็ด", "บางกระทึก", "บางเตย", "สามพราน", "บางช้าง", "ไร่ขิง", "ท่าตลาด", "กระทุ่มล้ม", "คลองใหม่", "ตลาดจินดา", "คลองจินดา", "ยายชา", "บ้านใหม่", "อ้อมใหญ่"], "พุทธมณฑล": ["ศาลายา", "คลองโยง", "มหาสวัสดิ์"]}, "สมุทรสาคร": {"เมืองสมุทรสาคร": ["มหาชัย", "ท่าฉลอม", "โกรกกราก", "บ้านบ่อ", "บางโทรัด", "กาหลง", "นาโคก", "ท่าจีน", "นาดี", "ท่าทราย", "คอกกระบือ", "บางน้ำจืด", "พันท้ายนรสิงห์", "โคกขาม", "บ้านเกาะ", "บางกระเจ้า", "บางหญ้าแพรก", "ชัยมงคล"], "กระทุ่มแบน": ["ตลาดกระทุ่มแบน", "อ้อมน้อย", "ท่าไม้", "สวนหลวง", "บางยาง", "คลองมะเดื่อ", "หนองนกไข่", "ดอนไก่ดี", "แคราย", "ท่าเสา"], "บ้านแพ้ว": ["บ้านแพ้ว", "หลักสาม", "ยกกระบัตร", "โรงเข้", "หนองสองห้อง", "หนองบัว", "หลักสอง", "เจ็ดริ้ว", "คลองตัน", "อำแพง", "สวนส้ม", "เกษตรพัฒนา"]}, "สมุทรสงคราม": {"เมืองสมุทรสงคราม": ["แม่กลอง", "บางขันแตก", "ลาดใหญ่", "บ้านปรก", "บางแก้ว", "ท้ายหาด", "แหลมใหญ่", "คลองเขิน", "คลองโคน", "นางตะเคียน", "บางจะเกร็ง"], "บางคนที": ["กระดังงา", "บางสะแก", "บางยี่รงค์", "โรงหีบ", "บางคนที", "ดอนมะโนรา", "บางพรม", "บางกุ้ง", "จอมปลวก", "บางนกแขวก", "ยายแพง", "บางกระบือ", "บ้านปราโมทย์"], "อัมพวา": ["อัมพวา", "สวนหลวง", "ท่าคา", "วัดประดู่", "เหมืองใหม่", "บางช้าง", "แควอ้อม", "ปลายโพงพาง", "บางแค", "แพรกหนามแดง", "ยี่สาร", "บางนางลี่"]}, "เพชรบุรี": {"เมืองเพชรบุรี": ["ท่าราบ", "คลองกระแชง", "บางจาน", "นาพันสาม", "ธงชัย", "บ้านกุ่ม", "หนองโสน", "ไร่ส้ม", "เวียงคอย", "บางจาก", "บ้านหม้อ", "ต้นมะม่วง", "ช่องสะแก", "นาวุ้ง", "สำมะโรง", "โพพระ", "หาดเจ้าสำราญ", "หัวสะพาน", "ต้นมะพร้าว", "วังตะโก", "โพไร่หวาน", "ดอนยาง", "หนองขนาน", "หนองพลับ"], "เขาย้อย": ["เขาย้อย", "สระพัง", "บางเค็ม", "ทับคาง", "หนองปลาไหล", "หนองปรง", "หนองชุมพล", "ห้วยโรง", "ห้วยท่าช้าง", "หนองชุมพลเหนือ"], "หนองหญ้าปล้อง": ["หนองหญ้าปล้อง", "ยางน้ำกลัดเหนือ", "ยางน้ำกลัดใต้", "ท่าตะคร้อ"], "ชะอำ": ["ชะอำ", "บางเก่า", "นายาง", "เขาใหญ่", "หนองศาลา", "ห้วยทรายเหนือ", "ไร่ใหม่พัฒนา", "สามพระยา", "ดอนขุนห้วย"], "ท่ายาง": ["ท่ายาง", "ท่าคอย", "ยางหย่อง", "หนองจอก", "มาบปลาเค้า", "ท่าไม้รวก", "วังไคร้", "กลัดหลวง", "ปึกเตียน", "เขากระปุก", "ท่าแลง", "บ้านในดง"], "บ้านลาด": ["บ้านลาด", "บ้านหาด", "บ้านทาน", "ตำหรุ", "สมอพลือ", "ไร่มะขาม", "ท่าเสน", "หนองกระเจ็ด", "หนองกะปุ", "ลาดโพธิ์", "สะพานไกร", "ไร่โคก", "โรงเข้", "ไร่สะท้อน", "ห้วยข้อง", "ท่าช้าง", "ถ้ำรงค์", "ห้วยลึก"], "บ้านแหลม": ["บ้านแหลม", "บางขุนไทร", "ปากทะเล", "บางแก้ว", "แหลมผักเบี้ย", "บางตะบูน", "บางตะบูนออก", "บางครก", "ท่าแร้ง", "ท่าแร้งออก"], "แก่งกระจาน": ["แก่งกระจาน", "สองพี่น้อง", "วังจันทร์", "ป่าเด็ง", "พุสวรรค์", "ห้วยแม่เพรียง"]}, "ประจวบคีรีขันธ์": {"เมืองประจวบคีรีขันธ์": ["ประจวบคีรีขันธ์", "เกาะหลัก", "คลองวาฬ", "ห้วยทราย", "อ่าวน้อย", "บ่อนอก"], "กุยบุรี": ["กุยบุรี", "กุยเหนือ", "เขาแดง", "ดอนยายหนู", "สามกระทาย", "หาดขาม"], "ทับสะแก": ["ทับสะแก", "อ่างทอง", "นาหูกวาง", "เขาล้าน", "ห้วยยาง", "แสงอรุณ"], "บางสะพาน": ["กำเนิดนพคุณ", "พงศ์ประศาสน์", "ร่อนทอง", "ธงชัย", "ชัยเกษม", "ทองมงคล", "แม่รำพึง"], "บางสะพานน้อย": ["ปากแพรก", "บางสะพาน", "ทรายทอง", "ช้างแรก", "ไชยราช"], "ปราณบุรี": ["ปราณบุรี", "เขาน้อย", "ปากน้ำปราณ", "หนองตาแต้ม", "วังก์พง", "เขาจ้าว"], "หัวหิน": ["หัวหิน", "หนองแก", "หินเหล็กไฟ", "หนองพลับ", "ทับใต้", "ห้วยสัตว์ใหญ่", "บึงนคร"], "สามร้อยยอด": ["สามร้อยยอด", "ศิลาลอย", "ไร่เก่า", "ศาลาลัย", "ไร่ใหม่"]}};
@@ -570,7 +570,7 @@ function mapLink(loc) {
 const photoCache = new Map();
 function photoTile(ref, label) {
   if (!ref) return '';
-  return `<button type="button" class="ph" data-photo="${esc(ref.id)}" data-label="${esc(label || ref.label || '')}">
+  return `<button type="button" class="ph${ref.legacy ? ' is-legacy' : ''}" data-photo="${esc(ref.id)}" data-label="${esc(label || ref.label || '')}">
     <img alt="${esc(label || 'ภาพหลักฐาน')}" data-img="${esc(ref.id)}"><em>${esc(label || ref.label || '')}</em><code>${esc((ref.sha256 || '').slice(0, 10))}</code></button>`;
 }
 async function loadPhoto(id) {
@@ -594,8 +594,9 @@ async function openPhoto(id, label) {
     <dl class="kv small">
       <dt>SHA-256</dt><dd class="mono break">${esc(p.sha256)}</dd>
       <dt>ขนาด</dt><dd>${p.width}×${p.height} px · ${(p.bytes / 1024).toFixed(0)} KB</dd>
-      <dt>วันที่บันทึก</dt><dd>${thDate(isoOfMs(p.takenAt || p.createdAt))}</dd>
-      <dt>ผู้บันทึก</dt><dd>${esc(p.createdByName || '—')}</dd>
+      ${p.legacy
+        ? `<dt>ที่มา</dt><dd>ภาพเดิมจาก AppSheet นำเข้าโดยไม่แก้ไขไฟล์ ค่า SHA-256 จึงตรงกับไฟล์ใน Google Drive</dd><dt>นำเข้าเมื่อ</dt><dd>${thDate(isoOfMs(p.importedAt || p.createdAt))} โดย ${esc(p.createdByName || '—')}</dd>`
+        : `<dt>วันที่บันทึก</dt><dd>${thDate(isoOfMs(p.takenAt || p.createdAt))}</dd><dt>ผู้บันทึก</dt><dd>${esc(p.createdByName || '—')}</dd>`}
       ${p.originalName ? `<dt>ไฟล์ต้นฉบับ</dt><dd>${esc(p.originalName)}${p.originalBytes ? ` · ${(p.originalBytes / 1024).toFixed(0)} KB` : ''}</dd>` : ''}
     </dl>
     <div class="row"><button class="btn" data-verify>ตรวจสอบค่า Hash</button><span class="verify-out"></span></div>`, { wide: true });
@@ -758,7 +759,7 @@ function viewList(view) {
       ${list.length ? `<ul class="cases">${list.map(c => {
         const ss = samplesOf(c.id);
         return `<li><a class="case" href="#case-${esc(c.id)}">
-          <div class="c-top"><span class="caseno mono">${esc(c.caseNo)}</span>${dup.get(c.caseNo) > 1 ? '<span class="pill bad">เลขเคสซ้ำ</span>' : ''}<span class="c-date">${thDate(c.date)}</span></div>
+          <div class="c-top"><span class="caseno mono">${esc(c.caseNo)}</span>${c.source === 'appsheet' ? '<span class="pill legacy">AppSheet</span>' : ''}${dup.get(c.caseNo) > 1 ? '<span class="pill bad">เลขเคสซ้ำ</span>' : ''}<span class="c-date">${thDate(c.date)}</span></div>
           <div class="c-station">${esc(c.station || '(ไม่ระบุชื่อสถานี)')}</div>
           <div class="c-place muted">${esc(placeText(c))}${c.location ? ' · 📍' : ''}</div>
           <div class="c-foot"><span class="fuels">${ss.map(s => fuelChip(s)).join('') || '<span class="muted small">ยังไม่มีตัวอย่าง</span>'}</span>${statusPill(c)}</div>
@@ -781,7 +782,7 @@ function viewCase(view, id) {
   view.innerHTML = `
     <a href="#cases" class="back">‹ รายการเคส</a>
     <div class="case-head">
-      <div><div class="caseno big mono">${esc(c.caseNo)}</div><div class="muted">${thDate(c.date, true)}</div></div>
+      <div><div class="caseno big mono">${esc(c.caseNo)}</div><div class="muted">${thDate(c.date, true)}${c.source === 'appsheet' ? ' · <span class="pill legacy">ข้อมูลเดิม AppSheet</span>' : ''}</div></div>
       ${statusPill(c)}
     </div>
     ${c.locked ? '<p class="lock-note">🔒 ยืนยันบันทึกผลแล้ว แก้ไขได้เฉพาะแอดมิน และทุกการแก้ไขถูกบันทึกประวัติ</p>' : ''}
@@ -1449,6 +1450,7 @@ function viewSettings(view, update) {
     ${isAdmin() ? `<section class="card"><h2>ชนิดน้ำมันและรายการตรวจ</h2><div id="fuel-list"></div>
       <form id="fuel-add" class="row"><input name="name" placeholder="ชื่อชนิดน้ำมันใหม่" required><select name="family"><option value="gasoline">กลุ่มเบนซิน/แก๊สโซฮอล์</option><option value="diesel">กลุ่มดีเซล</option></select><button class="btn sm" type="submit">เพิ่ม</button></form>
       <button class="btn primary" id="fuel-save">บันทึกรายการตรวจ</button></section>
+    ${importSection()}
     <section class="card"><h2>ประวัติการแก้ไขล่าสุด</h2><div id="audit-all"><button class="btn sm" id="load-audit">โหลด 100 รายการล่าสุด</button></div></section>` : ''}
     <section class="card"><h2>ติดตั้งบนโทรศัพท์</h2>
       <p class="small">iPhone: เปิดใน Safari › ปุ่มแชร์ › <b>เพิ่มไปยังหน้าจอโฮม</b><br>Android: เปิดใน Chrome › เมนู ⋮ › <b>ติดตั้งแอป</b></p>
@@ -1465,6 +1467,7 @@ function viewSettings(view, update) {
   drawCriteria();
   if (!isAdmin()) return;
   $('#spec-apply')?.addEventListener('click', applySpecUpdates);
+  bindImport();
 
   $('#unit-form').addEventListener('submit', e => {
     e.preventDefault();
@@ -1643,6 +1646,150 @@ function applySpecUpdates() {
   }
   saveSettings({ criteria: list, specVersion: Math.max(...ups.map(u => u.version)) }, 'อัปเดตเกณฑ์: ' + ups.map(u => u.title).join('; '));
   render();
+}
+
+// ---------------------------------------------------------------- นำเข้าข้อมูลเดิมจาก AppSheet (เฉพาะแอดมิน)
+// ไฟล์ข้อมูล (legacy-data.json) สร้างด้วย tools/convert_appsheet.py — มีเคส ตัวอย่าง และรายการภาพพร้อม SHA-256
+// ภาพอ่านจากไฟล์ zip ที่ดาวน์โหลดจาก Google Drive บนเครื่องผู้ใช้ และต้องมี SHA-256 ตรงกับรายการจึงนำเข้า
+const IMP = { data: null, files: new Map(), running: false };
+const IMPORT_BATCH_BYTES = 4.5 * 1024 * 1024;
+
+function importSection() {
+  return `<details class="card" id="import-card"><summary><h2>นำเข้าข้อมูลเดิมจาก AppSheet</h2></summary>
+    <p class="small">ควรทำบนคอมพิวเตอร์ (Chrome) ที่อินเทอร์เน็ตเสถียร และเปิดหน้านี้ค้างไว้จนเสร็จ นำเข้าซ้ำได้: รายการที่มีอยู่แล้วจะถูกข้าม ไม่สร้างซ้ำและไม่เขียนทับ</p>
+    <div class="imp-steps">
+      <label class="btn"><input type="file" id="imp-json" accept=".json,application/json" hidden>1. เลือกไฟล์ข้อมูล (legacy-data.json)</label>
+      <label class="btn"><input type="file" id="imp-zip" accept=".zip,application/zip" multiple hidden>2. เลือกไฟล์ zip ภาพจาก Google Drive</label>
+    </div>
+    <div id="imp-status" class="small"></div>
+    <button class="btn primary" id="imp-go" disabled>3. เริ่มนำเข้า</button>
+    <div class="progress" id="imp-progress" hidden><div class="progress-bar"></div></div>
+    <p id="imp-log" class="small" role="status"></p>
+  </details>`;
+}
+
+function loadScriptOnce(src) {
+  return new Promise((res, rej) => {
+    if (document.querySelector(`script[data-src="${src}"]`)) return res();
+    const s = document.createElement('script');
+    s.src = src; s.dataset.src = src; s.onload = res; s.onerror = () => rej(new Error('โหลดตัวอ่านไฟล์ zip ไม่ได้ ลองใหม่ขณะออนไลน์'));
+    document.head.appendChild(s);
+  });
+}
+// path ใน zip อาจมีโฟลเดอร์ครอบ: ตัดให้เริ่มที่ Data_Images/ หรือ Sample_Images/
+const legacyKey = name => { const m = /(Data_Images|Sample_Images)\/[^/]+$/.exec(name); return m ? m[0] : null; };
+function u8ToBase64(u8) {
+  let s = '';
+  for (let i = 0; i < u8.length; i += 0x8000) s += String.fromCharCode.apply(null, u8.subarray(i, i + 0x8000));
+  return btoa(s);
+}
+
+function drawImportStatus() {
+  const el = $('#imp-status'); if (!el) return;
+  const d = IMP.data, lines = [];
+  if (d) {
+    lines.push(`ข้อมูล: <b>${d.cases.length}</b> เคส · <b>${d.samples.length}</b> ตัวอย่าง · ภาพ <b>${d.photos.length}</b> ภาพ (${thDate(d.range?.[0])} – ${thDate(d.range?.[1])})`);
+    if (IMP.files.size) {
+      const found = d.photos.filter(p => IMP.files.has(p.legacyPath)).length;
+      lines.push(`พบภาพในไฟล์ zip <b>${found}</b> จาก ${d.photos.length} ภาพ${found < d.photos.length ? ` <span class="warn-text">(ขาด ${d.photos.length - found} ภาพ จะนำเข้าเฉพาะข้อมูลของภาพที่ขาด ภายหลังเลือก zip ที่เหลือแล้วนำเข้าซ้ำได้)</span>` : ' ✓'}`);
+    } else lines.push('<span class="muted">ยังไม่ได้เลือกไฟล์ zip ภาพ (นำเข้าเฉพาะข้อมูลได้ แล้วค่อยนำเข้าภาพภายหลัง)</span>');
+  }
+  el.innerHTML = lines.map(l => `<p>${l}</p>`).join('');
+  $('#imp-go').disabled = !d || IMP.running;
+}
+
+function bindImport() {
+  const card = $('#import-card'); if (!card) return;
+  drawImportStatus();
+  $('#imp-json').addEventListener('change', async e => {
+    const f = e.target.files?.[0]; if (!f) return;
+    try {
+      const d = JSON.parse(await f.text());
+      if (d.format !== 'pnm07-legacy/2' || !Array.isArray(d.cases)) throw new Error('ไม่ใช่ไฟล์นำเข้าของแอปนี้');
+      IMP.data = d; drawImportStatus();
+    } catch (err) { toast('อ่านไฟล์ข้อมูลไม่ได้: ' + err.message, 'error', 7000); }
+  });
+  $('#imp-zip').addEventListener('change', async e => {
+    const files = [...(e.target.files || [])]; if (!files.length) return;
+    $('#imp-log').textContent = 'กำลังเปิดไฟล์ zip…';
+    try {
+      await loadScriptOnce('vendor/jszip/jszip.min.js');
+      for (const f of files) {
+        const z = await window.JSZip.loadAsync(f);
+        z.forEach((name, entry) => { const k = legacyKey(name); if (k && !entry.dir) IMP.files.set(k, entry); });
+      }
+      $('#imp-log').textContent = `เปิดไฟล์ zip แล้ว ${files.length} ไฟล์ (${IMP.files.size} ภาพ)`;
+    } catch (err) { $('#imp-log').textContent = ''; toast('เปิดไฟล์ zip ไม่ได้: ' + err.message, 'error', 7000); }
+    drawImportStatus();
+  });
+  $('#imp-go').addEventListener('click', runImport);
+}
+
+async function runImport() {
+  const d = IMP.data; if (!d || IMP.running) return;
+  if (!navigator.onLine) { toast('ต้องออนไลน์ระหว่างนำเข้า', 'error'); return; }
+  if (!await confirmBox('เริ่มนำเข้าข้อมูลเดิม', `นำเข้า ${d.cases.length} เคส ${d.samples.length} ตัวอย่าง${IMP.files.size ? ` และภาพที่พบในไฟล์ zip` : ''} ระหว่างนี้อย่าปิดหรือเปลี่ยนหน้า`, 'เริ่มนำเข้า')) return;
+  IMP.running = true; drawImportStatus();
+  const log = $('#imp-log'), prog = $('#imp-progress'), bar = prog.querySelector('.progress-bar');
+  prog.hidden = false;
+  const setProg = (done, total, msg) => { bar.style.width = `${total ? Math.round(done / total * 100) : 0}%`; log.textContent = msg; };
+  const guard = e => { e.preventDefault(); e.returnValue = ''; };
+  window.addEventListener('beforeunload', guard);
+  let lock = null; try { lock = await navigator.wakeLock?.request('screen'); } catch { /* ไม่เป็นไร */ }
+  const now = Date.now();
+  const res = { cases: 0, samples: 0, photos: 0, skipped: 0, missing: 0, mismatch: 0 };
+  try {
+    // 1) เคสและตัวอย่าง (ข้ามรายการที่มีอยู่แล้ว)
+    setProg(0, 1, 'กำลังตรวจรายการที่มีอยู่แล้ว…');
+    const have = async col => new Set((await getDocs(query(collection(db, col), where('source', '==', 'appsheet')))).docs.map(x => x.id));
+    const haveCases = await have('cases'), haveSamples = await have('samples');
+    const meta = { importedAt: now, importedBy: S.member.uid, importedByName: S.member.name, createdAt: now, createdBy: S.member.uid, createdByName: 'ข้อมูลเดิม AppSheet' };
+    const ops = [];
+    for (const c of d.cases) if (!haveCases.has(c.id)) { const x = { ...c }; delete x.id; ops.push({ col: 'cases', id: c.id, data: stamp({ ...x, ...meta }) }); res.cases++; }
+    for (const s of d.samples) if (!haveSamples.has(s.id)) { const x = { ...s }; delete x.id; ops.push({ col: 'samples', id: s.id, data: stamp({ ...x, ...meta }) }); res.samples++; }
+    for (let i = 0; i < ops.length; i += 400) {
+      setProg(i, ops.length, `บันทึกเคสและตัวอย่าง ${Math.min(i + 400, ops.length)}/${ops.length}`);
+      await commit(ops.slice(i, i + 400));
+    }
+    // 2) ภาพ: ตรวจ SHA-256 กับรายการ แล้วเขียนเป็นชุดตามขนาด
+    const list = d.photos;
+    let batch = [], size = 0;
+    const flush = async () => { if (batch.length) { await commit(batch); batch = []; size = 0; } };
+    for (let i = 0; i < list.length; i++) {
+      const p = list[i];
+      if (i % 5 === 0) setProg(i, list.length, `ภาพ ${i + 1}/${list.length} · นำเข้าแล้ว ${res.photos} · ข้าม ${res.skipped}`);
+      const entry = IMP.files.get(p.legacyPath);
+      if (!entry) { res.missing++; continue; }
+      const snap = await getDoc(doc(db, 'photos', p.id)).catch(() => null);
+      if (snap && snap.exists()) { res.skipped++; continue; }
+      const bytes = await entry.async('uint8array');
+      const h = await sha256Hex(bytes);
+      if (p.sha256 && h !== p.sha256) { res.mismatch++; continue; }
+      const data = `data:${p.mime || 'image/jpeg'};base64,${u8ToBase64(bytes)}`;
+      batch.push({ col: 'photos', id: p.id, data: {
+        data, sha256: h, bytes: bytes.length, width: p.width || null, height: p.height || null, mime: p.mime || 'image/jpeg',
+        legacy: true, legacyPath: p.legacyPath, originalName: p.legacyPath.split('/').pop(), originalBytes: bytes.length,
+        caseId: p.caseId, sampleId: p.sampleId || null, slot: p.slot, label: p.label || null, takenAt: null,
+        createdAt: now, createdBy: S.member.uid, createdByName: S.member.name, importedAt: now,
+      } });
+      size += data.length; res.photos++;
+      if (size >= IMPORT_BATCH_BYTES || batch.length >= 400) await flush();
+    }
+    await flush();
+    await commit([auditOp({ action: 'import', col: 'cases', docId: '-', summary: `นำเข้าข้อมูลเดิมจาก AppSheet: เคส ${res.cases} · ตัวอย่าง ${res.samples} · ภาพ ${res.photos}${res.skipped ? ` · ข้ามภาพที่มีแล้ว ${res.skipped}` : ''}${res.missing ? ` · ไม่พบภาพ ${res.missing}` : ''}${res.mismatch ? ` · ภาพ hash ไม่ตรง ${res.mismatch}` : ''}` })]);
+    setProg(1, 1, '');
+    log.innerHTML = `<span class="ok-text">✓ นำเข้าเสร็จ</span> เคสใหม่ ${res.cases} · ตัวอย่างใหม่ ${res.samples} · ภาพ ${res.photos}`
+      + (res.skipped ? ` · ข้ามภาพที่มีอยู่แล้ว ${res.skipped}` : '')
+      + (res.missing ? ` · <span class="warn-text">ไม่พบภาพใน zip ${res.missing}</span>` : '')
+      + (res.mismatch ? ` · <span class="bad-text">ภาพ SHA-256 ไม่ตรงกับรายการ ${res.mismatch} (ไม่ได้นำเข้า)</span>` : '');
+    if (d.range?.[0]) toast(`ข้อมูลเดิมอยู่ในปี พ.ศ. ${beYear(+d.range[0].slice(0, 4))}–${beYear(+d.range[1].slice(0, 4))} เลือกปีในหน้ารายการเพื่อดู`, 'info', 7000);
+  } catch (err) {
+    log.innerHTML = `<span class="bad-text">นำเข้าไม่สำเร็จ: ${esc(errText(err))}</span> — กดเริ่มนำเข้าอีกครั้งเพื่อทำต่อ (รายการที่เสร็จแล้วจะถูกข้าม)`;
+  } finally {
+    IMP.running = false; drawImportStatus();
+    window.removeEventListener('beforeunload', guard);
+    try { await lock?.release(); } catch { /* ไม่เป็นไร */ }
+  }
 }
 
 // ---------------------------------------------------------------- เข้าสู่ระบบ / ผู้ดูแลคนแรก / คำเชิญ

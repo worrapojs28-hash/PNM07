@@ -129,7 +129,7 @@ function mapLink(loc) {
 const photoCache = new Map();
 function photoTile(ref, label) {
   if (!ref) return '';
-  return `<button type="button" class="ph" data-photo="${esc(ref.id)}" data-label="${esc(label || ref.label || '')}">
+  return `<button type="button" class="ph${ref.legacy ? ' is-legacy' : ''}" data-photo="${esc(ref.id)}" data-label="${esc(label || ref.label || '')}">
     <img alt="${esc(label || 'ภาพหลักฐาน')}" data-img="${esc(ref.id)}"><em>${esc(label || ref.label || '')}</em><code>${esc((ref.sha256 || '').slice(0, 10))}</code></button>`;
 }
 async function loadPhoto(id) {
@@ -153,8 +153,9 @@ async function openPhoto(id, label) {
     <dl class="kv small">
       <dt>SHA-256</dt><dd class="mono break">${esc(p.sha256)}</dd>
       <dt>ขนาด</dt><dd>${p.width}×${p.height} px · ${(p.bytes / 1024).toFixed(0)} KB</dd>
-      <dt>วันที่บันทึก</dt><dd>${thDate(isoOfMs(p.takenAt || p.createdAt))}</dd>
-      <dt>ผู้บันทึก</dt><dd>${esc(p.createdByName || '—')}</dd>
+      ${p.legacy
+        ? `<dt>ที่มา</dt><dd>ภาพเดิมจาก AppSheet นำเข้าโดยไม่แก้ไขไฟล์ ค่า SHA-256 จึงตรงกับไฟล์ใน Google Drive</dd><dt>นำเข้าเมื่อ</dt><dd>${thDate(isoOfMs(p.importedAt || p.createdAt))} โดย ${esc(p.createdByName || '—')}</dd>`
+        : `<dt>วันที่บันทึก</dt><dd>${thDate(isoOfMs(p.takenAt || p.createdAt))}</dd><dt>ผู้บันทึก</dt><dd>${esc(p.createdByName || '—')}</dd>`}
       ${p.originalName ? `<dt>ไฟล์ต้นฉบับ</dt><dd>${esc(p.originalName)}${p.originalBytes ? ` · ${(p.originalBytes / 1024).toFixed(0)} KB` : ''}</dd>` : ''}
     </dl>
     <div class="row"><button class="btn" data-verify>ตรวจสอบค่า Hash</button><span class="verify-out"></span></div>`, { wide: true });

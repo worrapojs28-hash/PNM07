@@ -418,3 +418,10 @@ fieldset { min-width: 0; }
 .card.notice { border-color: var(--warn); background: var(--warn-soft); }
 .card.notice ul { margin: 0; padding-left: 18px; }
 .notice-link { display: block; padding: 8px 12px; border-radius: 8px; background: var(--warn-soft); color: var(--warn); text-decoration: none; font-size: .88rem; }
+
+.pill.legacy { background: var(--sunken); color: var(--muted); border: 1px solid var(--line); }
+.ph.is-legacy.missing::after { content: "ภาพเดิมยังไม่ได้นำเข้า"; }
+.imp-steps { display: flex; flex-wrap: wrap; gap: 8px; }
+.progress { height: 8px; border-radius: 4px; background: var(--sunken); overflow: hidden; border: 1px solid var(--line); }
+.progress-bar { height: 100%; width: 0; background: var(--accent); transition: width .2s; }
+details.card#import-card[open] > summary { margin-bottom: 4px; }

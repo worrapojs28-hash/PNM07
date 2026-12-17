@@ -125,7 +125,7 @@ function viewList(view) {
       ${list.length ? `<ul class="cases">${list.map(c => {
         const ss = samplesOf(c.id);
         return `<li><a class="case" href="#case-${esc(c.id)}">
-          <div class="c-top"><span class="caseno mono">${esc(c.caseNo)}</span>${dup.get(c.caseNo) > 1 ? '<span class="pill bad">เลขเคสซ้ำ</span>' : ''}<span class="c-date">${thDate(c.date)}</span></div>
+          <div class="c-top"><span class="caseno mono">${esc(c.caseNo)}</span>${c.source === 'appsheet' ? '<span class="pill legacy">AppSheet</span>' : ''}${dup.get(c.caseNo) > 1 ? '<span class="pill bad">เลขเคสซ้ำ</span>' : ''}<span class="c-date">${thDate(c.date)}</span></div>
           <div class="c-station">${esc(c.station || '(ไม่ระบุชื่อสถานี)')}</div>
           <div class="c-place muted">${esc(placeText(c))}${c.location ? ' · 📍' : ''}</div>
           <div class="c-foot"><span class="fuels">${ss.map(s => fuelChip(s)).join('') || '<span class="muted small">ยังไม่มีตัวอย่าง</span>'}</span>${statusPill(c)}</div>
@@ -148,7 +148,7 @@ function viewCase(view, id) {
   view.innerHTML = `
     <a href="#cases" class="back">‹ รายการเคส</a>
     <div class="case-head">
-      <div><div class="caseno big mono">${esc(c.caseNo)}</div><div class="muted">${thDate(c.date, true)}</div></div>
+      <div><div class="caseno big mono">${esc(c.caseNo)}</div><div class="muted">${thDate(c.date, true)}${c.source === 'appsheet' ? ' · <span class="pill legacy">ข้อมูลเดิม AppSheet</span>' : ''}</div></div>
       ${statusPill(c)}
     </div>
     ${c.locked ? '<p class="lock-note">🔒 ยืนยันบันทึกผลแล้ว แก้ไขได้เฉพาะแอดมิน และทุกการแก้ไขถูกบันทึกประวัติ</p>' : ''}

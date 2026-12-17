@@ -280,6 +280,69 @@ const ok = (cond, msg) => { console.log((cond ? '  ✓ ' : '  ✗ ') + msg); if 
   ok(crit.includes('ทดสอบ ประกาศใหม่'), 'เกณฑ์ที่แอดมินเพิ่มเองยังอยู่');
   ok(await p.evaluate(() => window.__store.get('meta/settings').specVersion === 1), 'บันทึกเลขชุดเกณฑ์แล้ว');
 
+  console.log('10c) นำเข้าข้อมูลเดิม (ข้อมูลจำลอง)');
+  const fx = path.join(OUT, 'legacy-fixture');
+  fs.mkdirSync(fx, { recursive: true });
+  require('child_process').execFileSync('python3', ['-I', '-c', `
+import json, zipfile, hashlib, io, sys
+from PIL import Image
+out = sys.argv[1]
+def jpg(color):
+    b = io.BytesIO(); Image.new('RGB', (80, 60), color).save(b, 'JPEG', quality=80); return b.getvalue()
+imgs = {'Data_Images/T-1.Pic1.jpg': jpg((200, 40, 40)), 'Sample_Images/s1.Pic RON.jpg': jpg((40, 200, 40)), 'Sample_Images/s1.Pic สี.jpg': jpg((240, 140, 20))}
+with zipfile.ZipFile(out + '/photos.zip', 'w') as z:
+    for k, v in imgs.items(): z.writestr('โฟลเดอร์ AppSheet/' + k, v)
+    z.writestr('โฟลเดอร์ AppSheet/Data_Images/T-2.Pic1.jpg', jpg((10, 10, 10)))
+def ph(pid, path, slot, label, cid, sid, sha=None):
+    b = imgs.get(path, b'')
+    return {'id': pid, 'legacyPath': path, 'slot': slot, 'label': label, 'caseId': cid, 'sampleId': sid, 'caseNo': 'SCDC7-68-07-001',
+            'sha256': sha or hashlib.sha256(b).hexdigest(), 'bytes': len(b), 'mime': 'image/jpeg', 'width': 80, 'height': 60}
+photos = [ph('lg-a1', 'Data_Images/T-1.Pic1.jpg', 'case', 'ภาพที่ 1 (AppSheet)', 'legacy-c1', None),
+          ph('lg-a2', 'Sample_Images/s1.Pic RON.jpg', 'ron', 'ค่า RON', 'legacy-c1', 'legacy-s1'),
+          ph('lg-a3', 'Sample_Images/s1.Pic สี.jpg', 'color', 'ภาพสีน้ำมัน', 'legacy-c1', 'legacy-s1'),
+          ph('lg-a4', 'Data_Images/T-2.Pic1.jpg', 'case', 'ภาพที่ 1 (AppSheet)', 'legacy-c2', None, sha='0' * 64),
+          ph('lg-a5', 'Data_Images/ไม่มีไฟล์.jpg', 'case', 'ภาพที่ 2 (AppSheet)', 'legacy-c2', None)]
+ref = lambda p: {k: p[k] for k in ('id', 'slot', 'label', 'legacyPath', 'sha256')} | {'legacy': True}
+cases = [{'id': 'legacy-c1', 'caseNo': 'SCDC7-68-07-001', 'seq': 1, 'date': '2025-07-02', 'station': 'สถานีจำลอง ก.', 'province': 'ราชบุรี', 'district': 'โพธาราม', 'subdistrict': 'โพธาราม',
+          'location': {'lat': 13.69, 'lng': 99.85, 'accuracy': None, 'source': 'appsheet'}, 'collector': None, 'note': None, 'status': 'บันทึกผลแล้ว', 'locked': True, 'source': 'appsheet', 'legacyIncomplete': False, 'photos': [ref(photos[0])]},
+         {'id': 'legacy-c2', 'caseNo': 'SCDC7-68-07-002', 'seq': 2, 'date': '2025-07-03', 'station': 'สถานีจำลอง ข.', 'province': None, 'district': None, 'subdistrict': None,
+          'location': None, 'collector': None, 'note': 'สร้างจากตาราง Sample', 'status': 'รอผลการตรวจ', 'locked': False, 'source': 'appsheet', 'legacyIncomplete': True, 'photos': [ref(photos[3]), ref(photos[4])]}]
+samples = [{'id': 'legacy-s1', 'caseId': 'legacy-c1', 'caseNo': 'SCDC7-68-07-001', 'caseDate': '2025-07-02', 'seq': 1, 'fuel': 'Gasohol 95', 'color': 'ส้ม', 'sealNo': None,
+            'results': {'ron': 94.2, 'ethanol': 9.3}, 'photos': {'ron': ref(photos[1]), 'color': ref(photos[2])}, 'note': None, 'status': 'บันทึกผลแล้ว', 'locked': True, 'source': 'appsheet'}]
+json.dump({'format': 'pnm07-legacy/2', 'source': 'fixture', 'range': ['2025-07-02', '2025-07-03'], 'counts': {}, 'cases': cases, 'samples': samples, 'photos': photos},
+          open(out + '/legacy-data.json', 'w', encoding='utf-8'), ensure_ascii=False)
+`, fx]);
+  await p.goto(BASE + '#settings'); await p.waitForSelector('#import-card');
+  await p.click('#import-card summary');
+  await p.setInputFiles('#imp-json', path.join(fx, 'legacy-data.json'));
+  await p.waitForFunction(() => document.querySelector('#imp-status').textContent.includes('2 เคส'));
+  await p.setInputFiles('#imp-zip', path.join(fx, 'photos.zip'));
+  await p.waitForFunction(() => document.querySelector('#imp-status').textContent.includes('พบภาพในไฟล์ zip 4 จาก 5'));
+  ok(true, 'อ่าน zip ที่มีโฟลเดอร์ครอบได้: พบภาพ 4 จาก 5');
+  await p.click('#imp-go'); await p.click('.modal [data-ok]');
+  await p.waitForFunction(() => document.querySelector('#imp-log').textContent.includes('นำเข้าเสร็จ'), null, { timeout: 30000 });
+  const impLog = await p.textContent('#imp-log');
+  ok(impLog.includes('เคสใหม่ 2') && impLog.includes('ตัวอย่างใหม่ 1') && impLog.includes('ภาพ 3'), 'นำเข้า 2 เคส 1 ตัวอย่าง 3 ภาพ: ' + impLog);
+  ok(impLog.includes('ไม่พบภาพใน zip 1') && impLog.includes('ไม่ตรงกับรายการ 1'), 'รายงานภาพที่ขาดและภาพที่ hash ไม่ตรง');
+  await p.click('#imp-go'); await p.click('.modal [data-ok]');
+  await p.waitForFunction(() => /นำเข้าเสร็จ.*ข้ามภาพที่มีอยู่แล้ว 3/.test(document.querySelector('#imp-log').textContent), null, { timeout: 30000 });
+  ok((await p.textContent('#imp-log')).includes('เคสใหม่ 0'), 'นำเข้าซ้ำ: ไม่สร้างซ้ำ');
+  await p.goto(BASE + '#cases'); await p.waitForSelector('#year');
+  await p.selectOption('#year', '2025');
+  await p.waitForFunction(() => document.querySelectorAll('.case').length === 2);
+  ok((await p.textContent('#results')).includes('AppSheet'), 'ปี 2568 แสดงเคสเดิมพร้อมป้าย AppSheet');
+  await p.click('.case >> text=สถานีจำลอง ก.');
+  await p.waitForSelector('.case-head');
+  ok((await p.textContent('#view')).includes('ไม่เป็นไปตามเกณฑ์ 1 รายการ'), 'ข้อมูลเดิมเทียบเกณฑ์ตามวันที่ (RON 94.2 < 95)');
+  await p.waitForSelector('.ph img[src]');
+  await p.click('.ph.is-legacy');
+  await p.waitForSelector('[data-verify]');
+  ok((await p.textContent('.modal')).includes('ภาพเดิมจาก AppSheet'), 'หน้าต่างภาพระบุว่าเป็นภาพเดิม');
+  await p.click('[data-verify]'); await p.waitForSelector('.verify-out span');
+  ok((await p.textContent('.verify-out')).includes('ตรงกับ'), 'SHA-256 ภาพเดิมตรงกับไฟล์ใน Drive');
+  await p.click('.modal [data-close]');
+  await shot('11-legacy-case');
+
   console.log('11) ตรวจรวม');
   const denied = await p.evaluate(() => window.__denied);
   ok(denied.length === 0, 'ไม่มีการเขียนที่กฎความปลอดภัยปฏิเสธ ' + JSON.stringify(denied));

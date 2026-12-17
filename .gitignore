@@ -1,2 +1,6 @@
 tests/shots/
 node_modules/
+# ข้อมูลจริงของคดี ห้ามขึ้น GitHub (repo นี้เป็นสาธารณะ)
+legacy-data*.json
+*.xlsx
+*.zip
