@@ -16,7 +16,12 @@ const sampleFails = s => sampleEval(s).filter(e => e.state === 'low' || e.state 
 function stamp(d) { return { ...d, updatedAt: Date.now(), updatedBy: S.member.uid, updatedByName: S.member.name }; }
 function auditOp(a) { return { col: 'audit', id: newId(), data: { ...a, at: Date.now(), by: S.member.uid, byName: S.member.name } }; }
 function save(ops, okMsg = 'บันทึกแล้ว') {
-  const p = commit(ops);
+  let p;
+  try { p = commit(ops); } catch (e) {
+    // ข้อมูลไม่ผ่านการตรวจของ Firebase ก่อนส่ง: แจ้งให้เห็น ไม่เงียบ
+    toast('บันทึกไม่สำเร็จ: ' + errText(e), 'error', 9000);
+    throw e;
+  }
   p.catch(e => toast('บันทึกไม่สำเร็จ: ' + errText(e), 'error', 9000));
   toast(navigator.onLine ? okMsg : okMsg + ' · เก็บไว้ในเครื่อง จะส่งเมื่อมีสัญญาณ');
   return p;
@@ -189,4 +194,5 @@ function photoOps(list, caseId, sampleId) {
     },
   }));
 }
-const photoRef = p => ({ id: p.id, sha256: p.sha256, slot: p.slot, label: p.label || null, takenAt: p.takenAt });
+// ภาพใหม่: สร้างตัวอ้างอิง · ภาพเดิม: เก็บตัวอ้างอิงเดิมไว้ทั้งหมด (รวม legacyPath ของภาพจาก AppSheet)
+const photoRef = p => (p.isNew ? { id: p.id, sha256: p.sha256, slot: p.slot, label: p.label || null, takenAt: p.takenAt } : { ...p });

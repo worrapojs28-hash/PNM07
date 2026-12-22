@@ -218,7 +218,7 @@ function viewCase(view, id) {
     if (!ev.target.open) return;
     const list = await store.listByCase('audit', id).catch(() => []);
     $('#audit-list').innerHTML = list.length ? `<ul class="audit">${list.reverse().map(a => `<li><span class="mono small">${thDateTime(a.at)}</span> <b>${esc(a.byName || '')}</b> — ${esc(a.summary || a.action)}
-      ${a.changes && Object.keys(a.changes).length ? `<details><summary class="small">ดูรายละเอียด</summary><pre class="changes">${esc(Object.entries(a.changes).map(([k, [o, n]]) => `${k}: ${JSON.stringify(o)} → ${JSON.stringify(n)}`).join('\n'))}</pre></details>` : ''}</li>`).join('')}</ul>` : '<p class="muted small">ไม่มีประวัติ</p>';
+      ${a.changes && Object.keys(a.changes).length ? `<details><summary class="small">ดูรายละเอียด</summary><pre class="changes">${esc(Object.entries(a.changes).map(([k, v]) => { const [o, n] = Array.isArray(v) ? v : [v?.from, v?.to]; return `${k}: ${JSON.stringify(o)} → ${JSON.stringify(n)}`; }).join('\n'))}</pre></details>` : ''}</li>`).join('')}</ul>` : '<p class="muted small">ไม่มีประวัติ</p>';
   }, { once: true });
 
   $('#btn-lock')?.addEventListener('click', async () => {

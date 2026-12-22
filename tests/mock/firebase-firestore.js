@@ -12,6 +12,17 @@ window.__denied = window.__denied || [];
 window.__goOnline = () => { window.__offline = false; const w = waiters; waiters = []; pending.clear(); w.forEach(f => f()); notify(); };
 
 const clone = o => (o == null ? o : JSON.parse(JSON.stringify(o)));
+// เหมือน Firestore จริง: คืน map โดยเรียง key ตามตัวอักษร
+const sortKeys = v => Array.isArray(v) ? v.map(sortKeys) : v && typeof v === 'object' ? Object.fromEntries(Object.keys(v).sort().map(k => [k, sortKeys(v[k])])) : v;
+// เหมือน Firestore จริง: ไม่รับ array ซ้อน array (โยนข้อผิดพลาดทันทีตอน set)
+function validate(v, inArray = false, where = 'data') {
+  if (Array.isArray(v)) {
+    if (inArray) throw err('invalid-argument', `Function WriteBatch.set() called with invalid data. Nested arrays are not supported (found in field ${where})`);
+    v.forEach((x, i) => validate(x, true, where));
+  } else if (v && typeof v === 'object' && !v.__serverTimestamp) {
+    for (const k of Object.keys(v)) validate(v[k], false, where + '.' + k);
+  }
+}
 const err = (code, msg) => Object.assign(new Error(msg || code), { code });
 
 export function initializeFirestore() { return { __db: true }; }
@@ -108,11 +119,11 @@ function applyWrites(writes) {
   notify();
   return Promise.resolve();
 }
-export function setDoc(ref, data, opts = {}) { return applyWrites([{ path: ref.path, data, merge: !!opts.merge }]); }
+export function setDoc(ref, data, opts = {}) { validate(data); return applyWrites([{ path: ref.path, data, merge: !!opts.merge }]); }
 export function writeBatch() {
   const writes = [];
   return {
-    set(ref, data, opts = {}) { writes.push({ path: ref.path, data, merge: !!opts.merge }); return this; },
+    set(ref, data, opts = {}) { validate(data); writes.push({ path: ref.path, data, merge: !!opts.merge }); return this; },
     delete(ref) { writes.push({ path: ref.path, del: true }); return this; },
     commit() { return applyWrites(writes); },
   };
@@ -121,7 +132,7 @@ export function writeBatch() {
 // ---------- อ่าน ----------
 function docSnap(path) {
   const d = store.get(path);
-  return { id: idOf(path), ref: { path }, exists: () => d !== undefined, data: () => clone(d), metadata: { hasPendingWrites: pending.has(path), fromCache: false } };
+  return { id: idOf(path), ref: { path }, exists: () => d !== undefined, data: () => sortKeys(clone(d)), metadata: { hasPendingWrites: pending.has(path), fromCache: false } };
 }
 function runQuery(q) {
   let rows = [...store.keys()].filter(k => colOf(k) === q.path).map(k => ({ path: k, d: store.get(k) }));

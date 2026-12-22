@@ -131,13 +131,19 @@ function downloadText(filename, text, type = 'text/csv;charset=utf-8') {
 }
 
 // เปรียบเทียบข้อมูลก่อน/หลัง สำหรับบันทึก audit
-function diff(before, after, skip = ['updatedAt', 'updatedBy', 'updatedByName']) {
+// เทียบค่าโดยไม่สนลำดับ key (Firestore คืน object โดยเรียง key ใหม่)
+function canon(v) {
+  if (Array.isArray(v)) return '[' + v.map(canon).join(',') + ']';
+  if (v && typeof v === 'object') return '{' + Object.keys(v).sort().map(k => JSON.stringify(k) + ':' + canon(v[k])).join(',') + '}';
+  return JSON.stringify(v ?? null);
+}
+// คืน { field: { from, to } } — ห้ามใช้ [from, to] เพราะ Firestore ไม่รับ array ซ้อน array (เช่นรายการภาพ)
+function diff(before, after, skip = ['updatedAt', 'updatedBy', 'updatedByName', 'serverAt']) {
   const out = {};
   const keys = new Set([...Object.keys(before || {}), ...Object.keys(after || {})]);
   for (const k of keys) {
     if (skip.includes(k)) continue;
-    const a = JSON.stringify(before?.[k] ?? null), b = JSON.stringify(after?.[k] ?? null);
-    if (a !== b) out[k] = [before?.[k] ?? null, after?.[k] ?? null];
+    if (canon(before?.[k]) !== canon(after?.[k])) out[k] = { from: before?.[k] ?? null, to: after?.[k] ?? null };
   }
   return out;
 }

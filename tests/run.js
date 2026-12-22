@@ -195,6 +195,20 @@ const ok = (cond, msg) => { console.log((cond ? '  ✓ ' : '  ✗ ') + msg); if 
   await p.waitForSelector('.sample');
   ok((await p.textContent('#view')).includes('ไม่เป็นไปตามเกณฑ์ 1 รายการ') && (await p.textContent('#view')).match(/ไม่เป็นไปตามเกณฑ์/g).length >= 2, 'เกณฑ์ใหม่ (ต.ค. 2569) มีผลกับเคสวันนี้: B7 FAME 6.0 ไม่ผ่าน');
   ok(await p.isVisible('#btn-unlock'), 'แอดมินเห็นปุ่มปลดล็อก');
+  // แก้วันที่ของเคสที่มีภาพ แล้วต้องบันทึกได้ (เคยล้มเพราะประวัติการแก้ไขมี array ซ้อน array)
+  await p.click('#btn-edit');
+  await p.waitForSelector('.sheet #case-form');
+  const oldDate = await p.inputValue('.sheet [name=date]');
+  const newDate = oldDate.slice(0, 8) + (oldDate.slice(8) === '01' ? '02' : '01');
+  await fillSheet('[name=date]', newDate);
+  await p.click('.sheet #case-form button[type=submit]');
+  await p.waitForSelector('.sheet-wrap', { state: 'detached', timeout: 5000 }).catch(() => {});
+  ok(!(await p.isVisible('.sheet #case-form')), 'แก้วันที่เคสที่มีภาพแล้วกดบันทึกได้ (ฟอร์มปิด)');
+  await p.waitForFunction(d => document.querySelector('.case-head')?.textContent.includes(String(+d.slice(8))), newDate);
+  ok(await p.evaluate(id => window.__store.get('cases/' + id).photos.length === 1, caseHash.replace('#case-', '')), 'ภาพในเคสยังอยู่หลังแก้ไข');
+  await p.click('#audit-box summary');
+  await p.waitForFunction(() => document.querySelector('#audit-list')?.textContent.includes('แก้ไขข้อมูลเคส'));
+  ok(true, 'ประวัติการแก้ไขบันทึกการแก้วันที่');
 
   console.log('8) เจ้าหน้าที่ (รับเชิญ)');
   await p.goto(BASE + '#settings');
