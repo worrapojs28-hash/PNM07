@@ -160,7 +160,8 @@ async function openPhoto(id, label) {
       <dt>ขนาด</dt><dd>${p.width}×${p.height} px · ${(p.bytes / 1024).toFixed(0)} KB</dd>
       ${p.legacy
         ? `<dt>ที่มา</dt><dd>ภาพเดิมจาก AppSheet นำเข้าโดยไม่แก้ไขไฟล์ ค่า SHA-256 จึงตรงกับไฟล์ใน Google Drive</dd><dt>นำเข้าเมื่อ</dt><dd>${thDate(isoOfMs(p.importedAt || p.createdAt))} โดย ${esc(p.createdByName || '—')}</dd>`
-        : `<dt>วันที่บันทึก</dt><dd>${thDate(isoOfMs(p.takenAt || p.createdAt))}</dd><dt>ผู้บันทึก</dt><dd>${esc(p.createdByName || '—')}</dd>`}
+        : `<dt>วันที่บันทึก</dt><dd>${thDate(isoOfMs(p.takenAt || p.createdAt))}</dd><dt>ผู้บันทึก</dt><dd>${esc(p.createdByName || '—')}</dd>
+           ${p.source ? `<dt>ที่มา</dt><dd>${p.source === 'gallery' ? 'เลือกจากคลังภาพในมือถือ' : 'ถ่ายด้วยกล้องผ่านแอป'}${p.source === 'gallery' && p.originalModified ? ` · ไฟล์ต้นฉบับแก้ไขล่าสุด ${thDateTime(p.originalModified)}` : ''}</dd>` : ''}`}
       ${p.originalName ? `<dt>ไฟล์ต้นฉบับ</dt><dd>${esc(p.originalName)}${p.originalBytes ? ` · ${(p.originalBytes / 1024).toFixed(0)} KB` : ''}</dd>` : ''}
     </dl>
     <div class="row"><button class="btn" data-verify>ตรวจสอบค่า Hash</button><span class="verify-out"></span></div>`, { wide: true });
@@ -171,24 +172,36 @@ async function openPhoto(id, label) {
       : '<span class="bad-text">✗ ไม่ตรงกับค่าที่บันทึกไว้</span>';
   });
 }
-async function takePhoto(input, slot, label) {
-  const file = input.files?.[0];
-  if (!file) return null;
+// รับภาพจากปุ่มกล้อง (data-src="camera") หรือคลังภาพ (data-src="gallery", เลือกได้หลายภาพ) — คืนรายการภาพ
+async function takePhotos(input, slot, label) {
+  const files = [...(input.files || [])];
+  if (!files.length) return [];
+  const source = input.dataset.src === 'gallery' ? 'gallery' : 'camera';
   const box = input.closest('.pick, .photo-add');
   box?.classList.add('busy');
+  const out = [];
   try {
-    const p = await compressImage(file, 1280, 0.72);
-    Object.assign(p, { id: newId(), isNew: true, takenAt: Date.now(), slot, label });
-    photoCache.set(p.id, { id: p.id, data: p.dataUrl, sha256: p.sha256, bytes: p.bytes, width: p.width, height: p.height, takenAt: p.takenAt, createdByName: S.member.name, originalName: p.originalName, originalBytes: p.originalBytes });
-    return p;
-  } catch (e) { toast(errText(e), 'error'); return null; }
-  finally { box?.classList.remove('busy'); input.value = ''; }
+    for (const file of files) {
+      try {
+        const p = await compressImage(file, 1280, 0.72);
+        Object.assign(p, { id: newId(), isNew: true, takenAt: Date.now(), slot, label, source });
+        photoCache.set(p.id, { id: p.id, data: p.dataUrl, sha256: p.sha256, bytes: p.bytes, width: p.width, height: p.height, takenAt: p.takenAt, createdByName: S.member.name, originalName: p.originalName, originalBytes: p.originalBytes, originalModified: p.originalModified, source });
+        out.push(p);
+      } catch (e) { toast(`${file.name || 'ภาพ'}: ${errText(e)}`, 'error'); }
+    }
+    return out;
+  } finally { box?.classList.remove('busy'); input.value = ''; }
+}
+// ปุ่มคู่: ถ่ายภาพด้วยกล้อง / เลือกจากคลังภาพในมือถือ
+function photoButtons(attrs, { multiple = false, cameraText = '📷 ถ่ายภาพ', galleryText = '🖼️ คลังภาพ', ghost = false } = {}) {
+  return `<label class="btn sm ${ghost ? 'ghost' : ''}"><input type="file" accept="image/*" capture="environment" hidden data-src="camera" ${attrs}><span class="pick-label">${cameraText}</span></label>
+    <label class="btn sm ghost"><input type="file" accept="image/*" hidden data-src="gallery" ${multiple ? 'multiple' : ''} ${attrs}><span class="pick-label-g">${galleryText}</span></label>`;
 }
 function photoOps(list, caseId, sampleId) {
   return list.filter(p => p.isNew).map(p => ({
     col: 'photos', id: p.id, data: {
       data: p.dataUrl, sha256: p.sha256, bytes: p.bytes, width: p.width, height: p.height, mime: 'image/jpeg',
-      originalName: p.originalName, originalBytes: p.originalBytes, originalModified: p.originalModified,
+      originalName: p.originalName, originalBytes: p.originalBytes, originalModified: p.originalModified, source: p.source || 'camera',
       caseId, sampleId: sampleId || null, slot: p.slot, label: p.label || null, takenAt: p.takenAt,
       createdAt: Date.now(), createdBy: S.member.uid, createdByName: S.member.name,
     },

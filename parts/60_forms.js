@@ -42,7 +42,7 @@ function openCaseForm(id) {
       <div class="field"><span>ภาพถ่าย ณ จุดเก็บ</span>
         <div class="photos" id="case-photos"></div>
         <div class="photo-add row"><select id="ph-label" aria-label="ประเภทภาพ">${optionList(CASE_PHOTO_LABELS, CASE_PHOTO_LABELS[0])}</select>
-          <label class="btn sm"><input type="file" accept="image/*" capture="environment" hidden id="case-file">📷 ถ่าย/เลือกภาพ</label></div>
+          ${photoButtons('data-case-file', { multiple: true })}</div>
         <small class="muted">ระบบย่อภาพและคำนวณค่า SHA-256 ของไฟล์ที่จัดเก็บ</small></div>
       <label class="field"><span>ผู้เก็บตัวอย่าง</span><input name="collector" value="${esc(c?.collector || S.member.name)}"></label>
       <label class="field"><span>หมายเหตุ</span><textarea name="note" rows="2">${esc(c?.note || '')}</textarea></label>
@@ -93,10 +93,10 @@ function openCaseForm(id) {
     const rm = e.target.closest('[data-rm]'); if (!rm) return;
     if (await confirmBox('นำภาพออกจากเคส', 'ภาพที่ส่งขึ้นระบบแล้วจะยังเก็บไว้ในฐานข้อมูล และมีประวัติการนำออก', 'นำออก', true)) { d.photos.splice(+rm.dataset.rm, 1); drawPhotos(); }
   });
-  $('#case-file', sh.el).addEventListener('change', async e => {
-    const p = await takePhoto(e.target, 'case', $('#ph-label', sh.el).value);
-    if (p) { d.photos.push(p); drawPhotos(); sh.el.dataset.dirty = '1'; }
-  });
+  $$('[data-case-file]', sh.el).forEach(inp => inp.addEventListener('change', async e => {
+    const ps = await takePhotos(e.target, 'case', $('#ph-label', sh.el).value);
+    if (ps.length) { d.photos.push(...ps); drawPhotos(); sh.el.dataset.dirty = '1'; }
+  }));
 
   form.addEventListener('submit', e => {
     e.preventDefault();
@@ -188,12 +188,13 @@ function openSampleForm(caseId, sampleId) {
   form.addEventListener('change', async e => {
     const key = e.target.dataset?.file; if (!key) return;
     const label = key === 'color' ? 'ภาพสีน้ำมัน' : TESTS[key]?.label;
-    const p = await takePhoto(e.target, key, label);
+    const [p] = await takePhotos(e.target, key, label);
     if (!p) return;
     d.photos[key] = p; d.newPhotos.push(p); sh.el.dataset.dirty = '1';
     const box = form.querySelector(`[data-pick="${key}"]`);
     box.querySelector('.pick-preview').innerHTML = photoTile(p, label);
     box.querySelector('.pick-label').textContent = 'ถ่ายใหม่';
+    box.querySelector('.pick-label-g').textContent = 'เลือกใหม่';
     hydratePhotos(box);
   });
   form.addEventListener('submit', e => {
@@ -221,7 +222,7 @@ function openSampleForm(caseId, sampleId) {
 }
 function pickerHtml(key, label, existing) {
   return `<div class="pick" data-pick="${esc(key)}"><div class="pick-preview">${existing ? photoTile(existing, label) : ''}</div>
-    <label class="btn sm ${existing ? 'ghost' : ''}"><input type="file" accept="image/*" capture="environment" hidden data-file="${esc(key)}"><span class="pick-label">${existing ? 'ถ่ายใหม่' : '📷 ถ่ายภาพ'}</span></label></div>`;
+    <div class="pick-btns">${photoButtons(`data-file="${esc(key)}"`, { ghost: !!existing, cameraText: existing ? 'ถ่ายใหม่' : '📷 ถ่ายภาพ', galleryText: existing ? 'เลือกใหม่' : '🖼️ คลังภาพ' })}</div></div>`;
 }
 
 // ---------- การส่งมอบ ----------

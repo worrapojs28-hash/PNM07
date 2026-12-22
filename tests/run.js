@@ -87,8 +87,13 @@ const ok = (cond, msg) => { console.log((cond ? '  ✓ ' : '  ✗ ') + msg); if 
   await p.selectOption('.sheet #sel-sub', { index: 1 });
   await p.click('.sheet #btn-gps');
   await p.waitForFunction(() => document.querySelector('.sheet [name=lat]').value !== '');
-  await p.setInputFiles('.sheet #case-file', photo);
+  await p.setInputFiles('.sheet [data-case-file][data-src=camera]', photo);
   await p.waitForSelector('.sheet #case-photos .ph img[src]');
+  const photo2 = path.join(OUT, 'photo2.jpg'); fs.copyFileSync(photo, photo2);
+  ok(await p.evaluate(() => { const g = document.querySelector('.sheet [data-case-file][data-src=gallery]'); return g && !g.hasAttribute('capture') && g.multiple; }), 'ปุ่มคลังภาพไม่บังคับเปิดกล้อง และเลือกได้หลายภาพ');
+  await p.setInputFiles('.sheet [data-case-file][data-src=gallery]', [photo, photo2]);
+  await p.waitForFunction(() => document.querySelectorAll('.sheet #case-photos .ph img[src]').length === 3);
+  ok(true, 'เพิ่มภาพจากคลังภาพ 2 ภาพพร้อมกันได้ (รวม 3 ภาพ)');
   ok(await p.isVisible('.sheet .leaflet-marker-icon'), 'หมุดบนแผนที่ในฟอร์ม');
   await shot('03-case-form');
   await p.click('.sheet #case-form button[type=submit]');
@@ -98,8 +103,11 @@ const ok = (cond, msg) => { console.log((cond ? '  ✓ ' : '  ✗ ') + msg); if 
   await fillSheet('[name=r_ethanol]', '9.4');
   await fillSheet('[name=sealNo]', 'S-000123');
   await p.selectOption('.sheet [name=color]', 'ส้ม');
-  await p.setInputFiles('.sheet [data-file=ron]', photo);
+  await p.setInputFiles('.sheet [data-file=ron][data-src=camera]', photo);
   await p.waitForSelector('.sheet [data-pick=ron] img[src]');
+  await p.setInputFiles('.sheet [data-file=color][data-src=gallery]', photo2);
+  await p.waitForSelector('.sheet [data-pick=color] img[src]');
+  ok((await p.textContent('.sheet [data-pick=color]')).includes('เลือกใหม่'), 'ภาพสีน้ำมันเลือกจากคลังภาพได้');
   await shot('04-sample-form');
   await p.click('.sheet #sample-form button[type=submit]');
   await p.waitForSelector('.sheet-wrap', { state: 'detached' });
@@ -125,6 +133,10 @@ const ok = (cond, msg) => { console.log((cond ? '  ✓ ' : '  ✗ ') + msg); if 
   await p.click('[data-verify]');
   await p.waitForSelector('.verify-out span');
   ok((await p.textContent('.verify-out')).includes('ตรงกับ'), 'ค่า SHA-256 ตรงกัน');
+  await p.click('.modal [data-close]');
+  await p.click('.sample .ph');
+  await p.waitForSelector('[data-verify]');
+  ok((await p.textContent('.modal')).includes('เลือกจากคลังภาพในมือถือ'), 'หน้าต่างภาพระบุว่าเลือกจากคลังภาพ');
   await p.click('.modal [data-close]');
   await p.click('#btn-custody');
   await p.waitForSelector('.sheet #cus-form');
@@ -205,7 +217,7 @@ const ok = (cond, msg) => { console.log((cond ? '  ✓ ' : '  ✗ ') + msg); if 
   await p.waitForSelector('.sheet-wrap', { state: 'detached', timeout: 5000 }).catch(() => {});
   ok(!(await p.isVisible('.sheet #case-form')), 'แก้วันที่เคสที่มีภาพแล้วกดบันทึกได้ (ฟอร์มปิด)');
   await p.waitForFunction(d => document.querySelector('.case-head')?.textContent.includes(String(+d.slice(8))), newDate);
-  ok(await p.evaluate(id => window.__store.get('cases/' + id).photos.length === 1, caseHash.replace('#case-', '')), 'ภาพในเคสยังอยู่หลังแก้ไข');
+  ok(await p.evaluate(id => window.__store.get('cases/' + id).photos.length === 3, caseHash.replace('#case-', '')), 'ภาพในเคสยังอยู่หลังแก้ไข');
   await p.click('#audit-box summary');
   await p.waitForFunction(() => document.querySelector('#audit-list')?.textContent.includes('แก้ไขข้อมูลเคส'));
   ok(true, 'ประวัติการแก้ไขบันทึกการแก้วันที่');

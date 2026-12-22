@@ -93,3 +93,5 @@ fieldset { min-width: 0; }
 .progress { height: 8px; border-radius: 4px; background: var(--sunken); overflow: hidden; border: 1px solid var(--line); }
 .progress-bar { height: 100%; width: 0; background: var(--accent); transition: width .2s; }
 details.card#import-card[open] > summary { margin-bottom: 4px; }
+.pick-btns { display: flex; flex-wrap: wrap; gap: 6px; }
+.photo-add select { flex: 1 1 100%; }
