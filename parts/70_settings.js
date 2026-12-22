@@ -45,6 +45,7 @@ function viewSettings(view, update) {
       <form id="fuel-add" class="row"><input name="name" placeholder="ชื่อชนิดน้ำมันใหม่" required><select name="family"><option value="gasoline">กลุ่มเบนซิน/แก๊สโซฮอล์</option><option value="diesel">กลุ่มดีเซล</option></select><button class="btn sm" type="submit">เพิ่ม</button></form>
       <button class="btn primary" id="fuel-save">บันทึกรายการตรวจ</button></section>
     ${importSection()}
+    ${legacyStatusSection()}
     <section class="card"><h2>ประวัติการแก้ไขล่าสุด</h2><div id="audit-all"><button class="btn sm" id="load-audit">โหลด 100 รายการล่าสุด</button></div></section>` : ''}
     <section class="card"><h2>ติดตั้งบนโทรศัพท์</h2>
       <p class="small">iPhone: เปิดใน Safari › ปุ่มแชร์ › <b>เพิ่มไปยังหน้าจอโฮม</b><br>Android: เปิดใน Chrome › เมนู ⋮ › <b>ติดตั้งแอป</b></p>
@@ -62,6 +63,7 @@ function viewSettings(view, update) {
   if (!isAdmin()) return;
   $('#spec-apply')?.addEventListener('click', applySpecUpdates);
   bindImport();
+  bindLegacyStatus();
 
   $('#unit-form').addEventListener('submit', e => {
     e.preventDefault();

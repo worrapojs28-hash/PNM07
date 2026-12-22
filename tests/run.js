@@ -342,6 +342,14 @@ json.dump({'format': 'pnm07-legacy/2', 'source': 'fixture', 'range': ['2025-07-0
   ok((await p.textContent('.verify-out')).includes('ตรงกับ'), 'SHA-256 ภาพเดิมตรงกับไฟล์ใน Drive');
   await p.click('.modal [data-close]');
   await shot('11-legacy-case');
+  await p.goto(BASE + '#settings'); await p.waitForSelector('#legacy-status-check');
+  await p.click('#legacy-status-check');
+  await p.waitForSelector('#legacy-status-go');
+  ok((await p.textContent('#legacy-status-out')).includes('ยังรอผลหรือยังไม่ล็อก 1 เคส'), 'นับเคสเดิมที่ยังรอผลได้ 1 เคส');
+  await p.click('#legacy-status-go'); await p.click('.modal [data-ok]');
+  await p.waitForFunction(() => document.querySelector('#legacy-status-out').textContent.includes('ทั้ง 2 เคสเป็น'));
+  ok(await p.evaluate(() => { const c = window.__store.get('cases/legacy-c2'); return c.status === 'บันทึกผลแล้ว' && c.locked === true; }), 'เคสเดิมที่รอผลเปลี่ยนเป็นบันทึกผลแล้วและล็อก');
+  ok(await p.evaluate(() => [...window.__store.values()].some(v => v.summary && v.summary.includes('ปิดเคสเดิมจาก AppSheet SCDC7-68-07-002'))), 'มีประวัติการแก้ไขของเคสที่ปิด');
 
   console.log('11) ตรวจรวม');
   const denied = await p.evaluate(() => window.__denied);

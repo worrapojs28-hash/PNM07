@@ -141,3 +141,53 @@ async function runImport() {
     try { await lock?.release(); } catch { /* ไม่เป็นไร */ }
   }
 }
+
+// ---------- ปิดเคสเดิมจาก AppSheet ที่ยังรอผล (แอดมิน) ----------
+function legacyStatusSection() {
+  return `<section class="card" id="legacy-status-card"><h2>เคสเดิมจาก AppSheet</h2>
+    <p class="small muted">เปลี่ยนเคสเดิมที่ยังเป็น "รอผลการตรวจ" ทั้งหมดเป็น "บันทึกผลแล้ว" และล็อกเคส ทุกเคสที่เปลี่ยนจะถูกบันทึกในประวัติการแก้ไข</p>
+    <div id="legacy-status-out" class="small"><button class="btn sm" id="legacy-status-check">ตรวจนับเคสที่ยังรอผล</button></div>
+  </section>`;
+}
+function bindLegacyStatus() {
+  const box = $('#legacy-status-out'); if (!box) return;
+  const check = async () => {
+    box.innerHTML = '<span class="muted">กำลังตรวจนับ…</span>';
+    try {
+      const [cs, ss] = await Promise.all([
+        getDocs(query(collection(db, 'cases'), where('source', '==', 'appsheet'))),
+        getDocs(query(collection(db, 'samples'), where('source', '==', 'appsheet'))),
+      ]);
+      const cases = cs.docs.map(withId), samples = ss.docs.map(withId);
+      const wait = cases.filter(c => (c.status || STATUS.WAIT) !== STATUS.DONE || !c.locked);
+      if (!cases.length) { box.innerHTML = 'ยังไม่มีเคสเดิมในระบบ (นำเข้าข้อมูลเดิมก่อน)'; return; }
+      if (!wait.length) { box.innerHTML = `<span class="ok-text">✓ เคสเดิมทั้ง ${cases.length} เคสเป็น "บันทึกผลแล้ว" และล็อกแล้ว</span>`; return; }
+      const noResult = samples.filter(s => wait.some(c => c.id === s.caseId) && !sampleHasResults(s)).length;
+      box.innerHTML = `<p>เคสเดิมทั้งหมด ${cases.length} เคส · ยังรอผลหรือยังไม่ล็อก <b>${wait.length}</b> เคส${noResult ? ` (ในจำนวนนี้มี ${noResult} ตัวอย่างที่ไม่มีค่าผลตรวจ)` : ''}</p>
+        <button class="btn primary" id="legacy-status-go">เปลี่ยน ${wait.length} เคสเป็น "บันทึกผลแล้ว"</button>`;
+      $('#legacy-status-go').addEventListener('click', async ev => {
+        if (!await confirmBox('ปิดเคสเดิม', `เปลี่ยนสถานะ ${wait.length} เคสเดิมจาก AppSheet เป็น "บันทึกผลแล้ว" และล็อกเคส${noResult ? `<br>มี ${noResult} ตัวอย่างที่ไม่มีค่าผลตรวจ จะถูกปิดไปด้วย` : ''}`, 'เปลี่ยนสถานะ')) return;
+        ev.target.disabled = true;
+        const ops = [];
+        for (const c of wait) {
+          const after = stamp({ ...c, status: STATUS.DONE, locked: true }); delete after.id; delete after.serverAt;
+          ops.push({ col: 'cases', id: c.id, data: after });
+          ops.push(auditOp({ action: 'lock', col: 'cases', docId: c.id, caseId: c.id, summary: `ปิดเคสเดิมจาก AppSheet ${c.caseNo}: เปลี่ยนเป็นบันทึกผลแล้วและล็อก (สั่งโดยแอดมิน)`, changes: diff(c, after) }));
+          for (const s of samples.filter(x => x.caseId === c.id)) {
+            const sa = stamp({ ...s, status: STATUS.DONE, locked: true }); delete sa.id; delete sa.serverAt;
+            ops.push({ col: 'samples', id: s.id, data: sa });
+          }
+        }
+        try {
+          for (let i = 0; i < ops.length; i += 400) {
+            box.querySelector('p').textContent = `กำลังบันทึก ${Math.min(i + 400, ops.length)}/${ops.length} รายการ…`;
+            await commit(ops.slice(i, i + 400));
+          }
+          toast(`เปลี่ยน ${wait.length} เคสเป็นบันทึกผลแล้ว`);
+          check();
+        } catch (err) { box.innerHTML = `<span class="bad-text">ไม่สำเร็จ: ${esc(errText(err))}</span>`; }
+      });
+    } catch (err) { box.innerHTML = `<span class="bad-text">${esc(errText(err))}</span>`; }
+  };
+  $('#legacy-status-check').addEventListener('click', check);
+}
