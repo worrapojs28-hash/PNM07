@@ -1,5 +1,7 @@
 // ---------------------------------------------------------------- ฟอร์ม (แผ่นเลื่อนขึ้น)
 const CASE_PHOTO_LABELS = ['ภาพสถานีบริการ', 'ภาพหัวจ่าย/ตู้จ่าย', 'ภาพภาชนะและฉลาก', 'ภาพการปิดผนึก', 'อื่น ๆ'];
+const SITE_TYPES = ['สถานีบริการ', 'สถานที่เก็บน้ำมันเชื้อเพลิง', 'รถบรรทุกขนส่งน้ำมัน', 'อื่น ๆ'];
+const MODES = { random: 'สุ่มตรวจโดยชุดปฏิบัติการ', joint: 'ตรวจร่วมกับหน่วยอื่น' };
 const CUSTODY_ACTIONS = ['ส่งมอบ', 'รับมอบ', 'เปิดผนึกเพื่อตรวจ', 'ปิดผนึกใหม่', 'ส่งคืน/จัดเก็บ', 'ทำลาย'];
 const optionList = (arr, sel) => arr.map(v => `<option ${v === sel ? 'selected' : ''}>${esc(v)}</option>`).join('');
 const go = hash => { if (location.hash === hash) render(); else location.hash = hash; };
@@ -44,6 +46,14 @@ function openCaseForm(id) {
         <div class="photo-add row"><select id="ph-label" aria-label="ประเภทภาพ">${optionList(CASE_PHOTO_LABELS, CASE_PHOTO_LABELS[0])}</select>
           ${photoButtons('data-case-file', { multiple: true })}</div>
         <small class="muted">ระบบย่อภาพและคำนวณค่า SHA-256 ของไฟล์ที่จัดเก็บ</small></div>
+      <fieldset class="gps"><legend>ข้อมูลสำหรับรายงานประจำเดือน</legend>
+        <div class="grid2">
+          <label class="field"><span>รูปแบบการตรวจ</span><select name="mode" id="sel-mode">${Object.entries(MODES).map(([k, v]) => `<option value="${k}" ${(c?.mode || 'random') === k ? 'selected' : ''}>${v}</option>`).join('')}</select></label>
+          <label class="field"><span>ประเภทที่ตรวจสอบ</span><select name="siteType">${optionList(SITE_TYPES.concat(c?.siteType && !SITE_TYPES.includes(c.siteType) ? [c.siteType] : []), c?.siteType || SITE_TYPES[0])}</select></label>
+        </div>
+        <label class="field" id="joint-field" ${(c?.mode || 'random') === 'joint' ? '' : 'hidden'}><span>หน่วยงานร่วมปฏิบัติ</span><input name="jointAgency" value="${esc(c?.jointAgency || '')}" placeholder="เช่น สำนักงานสรรพสามิตภาคที่ 7"></label>
+        <label class="field"><span>หมายเหตุในรายงาน <small class="muted">(ไม่บังคับ)</small></span><textarea name="reportNote" rows="2" placeholder="เช่น ผลการดำเนินการของหน่วยงานร่วม">${esc(c?.reportNote || '')}</textarea></label>
+      </fieldset>
       <label class="field"><span>ผู้เก็บตัวอย่าง</span><input name="collector" value="${esc(c?.collector || S.member.name)}"></label>
       <label class="field"><span>หมายเหตุ</span><textarea name="note" rows="2">${esc(c?.note || '')}</textarea></label>
       <button class="btn primary block" type="submit">${c ? 'บันทึกการแก้ไข' : 'บันทึกเคส แล้วเพิ่มตัวอย่าง'}</button>
@@ -57,6 +67,7 @@ function openCaseForm(id) {
   sd.addEventListener('change', () => fillSub());
   form.date.addEventListener('change', () => { if (form.caseNo.dataset.auto && form.date.value) form.caseNo.value = nextCaseNo(S.cases, casePrefix(), form.date.value).caseNo; });
   form.caseNo.addEventListener('input', () => { delete form.caseNo.dataset.auto; });
+  $('#sel-mode', sh.el).addEventListener('change', e => { $('#joint-field', sh.el).hidden = e.target.value !== 'joint'; });
 
   const setLoc = (lat, lng, extra = {}) => {
     form.lat.value = lat; form.lng.value = lng;
@@ -113,6 +124,8 @@ function openCaseForm(id) {
       ...base, caseNo, seq: parseCaseNo(caseNo)?.seq ?? null, date: fd.date, station: fd.station.trim(),
       province: fd.province || null, district: fd.district || null, subdistrict: fd.subdistrict || null,
       location, collector: fd.collector.trim() || S.member.name, note: fd.note.trim() || null,
+      mode: fd.mode === 'joint' ? 'joint' : 'random', siteType: fd.siteType || SITE_TYPES[0],
+      jointAgency: fd.mode === 'joint' ? (fd.jointAgency || '').trim() || null : null, reportNote: (fd.reportNote || '').trim() || null,
       photos: d.photos.map(photoRef),
     });
     const ops = [{ col: 'cases', id: d.id, data: after }, ...photoOps(d.photos, d.id, null)];

@@ -14,7 +14,7 @@ import {
 } from 'https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore.js';
 import { firebaseConfig } from './firebase-config.js';
 
-const APP_VERSION = '2026.12.22-1025';
+const APP_VERSION = '2026.12.30-0912';
 
 // จังหวัด > อำเภอ > ตำบล (จากชีต 'ตำบล' ของ AppSheet) — แก้ไข/เพิ่มได้
 const GEO = {"ราชบุรี": {"เมืองราชบุรี": ["หน้าเมือง", "เจดีย์หัก", "ดอนตะโก", "หนองกลางนา", "ห้วยไผ่", "คุ้งน้ำวน", "คุ้งกระถิน", "อ่างทอง", "โคกหม้อ", "สามเรือน", "พิกุลทอง", "น้ำพุ", "ดอนแร่", "หินกอง", "เขาแร้ง", "เกาะพลับพลา", "หลุมดิน", "บางป่า", "พงสวาย", "คูบัว", "ท่าราบ", "บ้านไร่"], "จอมบึง": ["จอมบึง", "ปากช่อง", "เบิกไพร", "ด่านทับตะโก", "แก้มอ้น", "รางบัว"], "สวนผึ้ง": ["สวนผึ้ง", "ป่าหวาย", "ท่าเคย", "ตะนาวศรี"], "ดำเนินสะดวก": ["ดำเนินสะดวก", "ประสาทสิทธิ์", "ศรีสุราษฎร์", "ตาหลวง", "ดอนกรวย", "ดอนคลัง", "บัวงาม", "บ้านไร่", "แพงพวย", "สี่หมื่น", "ท่านัด", "ขุนพิทักษ์", "ดอนไผ่"], "บ้านโป่ง": ["บ้านโป่ง", "ท่าผา", "กรับใหญ่", "ปากแรต", "หนองกบ", "หนองอ้อ", "ดอนกระเบื้อง", "สวนกล้วย", "นครชุมน์", "บ้านม่วง", "คุ้งพยอม", "หนองปลาหมอ", "เขาขลุง", "เบิกไพร", "ลาดบัวขาว"], "บางแพ": ["บางแพ", "วังเย็น", "หัวโพ", "วัดแก้ว", "ดอนใหญ่", "ดอนคา", "โพหัก"], "โพธาราม": ["โพธาราม", "ดอนกระเบื้อง", "หนองโพ", "บ้านเลือก", "คลองตาคต", "บ้านฆ้อง", "บ้านสิงห์", "ดอนทราย", "เจ็ดเสมียน", "คลองข่อย", "ชำแระ", "สร้อยฟ้า", "ท่าชุมพล", "บางโตนด", "เตาปูน", "นางแก้ว", "ธรรมเสน", "เขาชะงุ้ม", "หนองกวาง"], "ปากท่อ": ["ทุ่งหลวง", "วังมะนาว", "ดอนทราย", "หนองกระทุ่ม", "ปากท่อ", "ป่าไก่", "วัดยางงาม", "อ่างหิน", "บ่อกระดาน", "ยางหัก", "วันดาว", "ห้วยยางโทน"], "วัดเพลง": ["เกาะศาลพระ", "จอมประทัด", "วัดเพลง"], "บ้านคา": ["บ้านคา", "บ้านบึง", "หนองพันจันทร์"]}, "กาญจนบุรี": {"เมืองกาญจนบุรี": ["บ้านเหนือ", "บ้านใต้", "ปากแพรก", "ท่ามะขาม", "แก่งเสี้ยน", "หนองบัว", "ลาดหญ้า", "วังด้ง", "ช่องสะเดา", "หนองหญ้า", "เกาะสำโรง", "บ้านเก่า", "วังเย็น"], "ไทรโยค": ["ลุ่มสุ่ม", "ท่าเสา", "สิงห์", "ไทรโยค", "วังกระแจะ", "ศรีมงคล", "บ้องตี้"], "บ่อพลอย": ["บ่อพลอย", "หนองกุ่ม", "หนองรี", "หลุมรัง", "ช่องด่าน", "หนองกร่าง"], "ศรีสวัสดิ์": ["นาสวน", "ด่านแม่แฉลบ", "หนองเป็ด", "ท่ากระดาน", "เขาโจด", "แม่กระบุง"], "ท่ามะกา": ["พงตึก", "ยางม่วง", "ดอนชะเอม", "ท่าไม้", "ตะคร้ำเอน", "ท่ามะกา", "ท่าเรือ", "โคกตะบอง", "ดอนขมิ้น", "อุโลกสี่หมื่น", "เขาสามสิบหาบ", "พระแท่น", "หวายเหนียว", "แสนตอ", "สนามแย้", "ท่าเสา", "หนองลาน"], "ท่าม่วง": ["ท่าม่วง", "วังขนาย", "วังศาลา", "ท่าล้อ", "หนองขาว", "ทุ่งทอง", "เขาน้อย", "ม่วงชุม", "บ้านใหม่", "พังตรุ", "ท่าตะคร้อ", "รางสาลี่", "หนองตากยา"], "ทองผาภูมิ": ["ท่าขนุน", "ปิล๊อก", "หินดาด", "ลิ่นถิ่น", "ชะแล", "ห้วยเขย่ง", "สหกรณ์นิคม"], "สังขละบุรี": ["หนองลู", "ปรังเผล", "ไล่โว่"], "พนมทวน": ["พนมทวน", "หนองโรง", "ทุ่งสมอ", "ดอนเจดีย์", "พังตรุ", "รางหวาย", "หนองสาหร่าย", "ดอนตาเพชร"], "เลาขวัญ": ["เลาขวัญ", "หนองโสน", "หนองประดู่", "หนองปลิง", "หนองนกแก้ว", "ทุ่งกระบ่ำ", "หนองฝ้าย"], "ด่านมะขามเตี้ย": ["ด่านมะขามเตี้ย", "กลอนโด", "จรเข้เผือก", "หนองไผ่"], "หนองปรือ": ["หนองปรือ", "หนองปลาไหล", "สมเด็จเจริญ"], "ห้วยกระเจา": ["ห้วยกระเจา", "วังไผ่", "ดอนแสลบ", "สระลงเรือ"]}, "สุพรรณบุรี": {"เมืองสุพรรณบุรี": ["ท่าพี่เลี้ยง", "รั้วใหญ่", "ทับตีเหล็ก", "ท่าระหัด", "ไผ่ขวาง", "โคกโคเฒ่า", "ดอนตาล", "ดอนมะสังข์", "พิหารแดง", "ดอนกำยาน", "ดอนโพธิ์ทอง", "บ้านโพธิ์", "สระแก้ว", "ตลิ่งชัน", "บางกุ้ง", "ศาลาขาว", "สวนแตง", "สนามชัย", "โพธิ์พระยา", "สนามคลี"], "เดิมบางนางบวช": ["เขาพระ", "เดิมบาง", "นางบวช", "เขาดิน", "ปากน้ำ", "ทุ่งคลี", "โคกช้าง", "หัวเขา", "หัวนา", "บ่อกรุ", "วังศรีราช", "ป่าสะแก", "ยางนอน", "หนองกระทุ่ม"], "ด่านช้าง": ["หนองมะค่าโมง", "ด่านช้าง", "ห้วยขมิ้น", "องค์พระ", "วังคัน", "นิคมกระเสียว", "วังยาว"], "บางปลาม้า": ["โคกคราม", "บางปลาม้า", "ตะค่า", "บางใหญ่", "กฤษณา", "สาลี", "ไผ่กองดิน", "องครักษ์", "จรเข้ใหญ่", "บ้านแหลม", "มะขามล้ม", "วังน้ำเย็น", "วัดโบสถ์", "วัดดาว"], "ศรีประจันต์": ["ศรีประจันต์", "บ้านกร่าง", "มดแดง", "บางงาม", "ดอนปรู", "ปลายนา", "วังหว้า", "วังน้ำซับ", "วังยาง"], "ดอนเจดีย์": ["ดอนเจดีย์", "หนองสาหร่าย", "ไร่รถ", "สระกระโจม", "ทะเลบก"], "สองพี่น้อง": ["สองพี่น้อง", "บางเลน", "บางตาเถร", "บางตะเคียน", "บ้านกุ่ม", "หัวโพธิ์", "บางพลับ", "เนินพระปรางค์", "บ้านช้าง", "ต้นตาล", "ศรีสำราญ", "ทุ่งคอก", "หนองบ่อ", "บ่อสุพรรณ", "ดอนมะนาว"], "สามชุก": ["ย่านยาว", "วังลึก", "สามชุก", "หนองผักนาก", "บ้านสระ", "หนองสะเดา", "กระเสียว"], "อู่ทอง": ["อู่ทอง", "สระยายโสม", "จรเข้สามพัน", "บ้านดอน", "ยุ้งทะลาย", "ดอนมะเกลือ", "หนองโอ่ง", "ดอนคา", "พลับพลาไชย", "บ้านโข้ง", "เจดีย์", "สระพังลาน", "กระจัน"], "หนองหญ้าไซ": ["หนองหญ้าไซ", "หนองราชวัตร", "หนองโพธิ์", "แจงงาม", "หนองขาม", "ทัพหลวง"]}, "นครปฐม": {"เมืองนครปฐม": ["พระปฐมเจดีย์", "บางแขม", "พระประโทน", "ธรรมศาลา", "ตาก้อง", "มาบแค", "สนามจันทร์", "ดอนยายหอม", "ถนนขาด", "บ่อพลับ", "นครปฐม", "วังตะกู", "หนองปากโลง", "สามควายเผือก", "ทุ่งน้อย", "หนองดินแดง", "วังเย็น", "โพรงมะเดื่อ", "ลำพยา", "สระกะเทียม", "สวนป่าน", "ห้วยจรเข้", "ทัพหลวง", "หนองงูเหลือม", "บ้านยาง"], "กำแพงแสน": ["ทุ่งกระพังโหม", "กระตีบ", "ทุ่งลูกนก", "ห้วยขวาง", "ทุ่งขวาง", "สระสี่มุม", "ทุ่งบัว", "ดอนข่อย", "สระพัฒนา", "ห้วยหมอนทอง", "ห้วยม่วง", "กำแพงแสน", "รางพิกุล", "หนองกระทุ่ม", "วังน้ำเขียว"], "นครชัยศรี": ["นครชัยศรี", "บางกระเบา", "วัดแค", "ท่าตำหนัก", "บางแก้ว", "ท่ากระชับ", "ขุนแก้ว", "ท่าพระยา", "พะเนียด", "บางระกำ", "โคกพระเจดีย์", "ศรีษะทอง", "แหลมบัว", "ศรีมหาโพธิ์", "สัมปทวน", "วัดสำโรง", "ดอนแฝก", "ห้วยพลู", "วัดละมุด", "บางพระ", "บางแก้วฟ้า", "ลานตากฟ้า", "งิ้วราย", "ไทยาวาส"], "ดอนตูม": ["สามง่าม", "ห้วยพระ", "ลำเหย", "ดอนพุทรา", "บ้านหลวง", "ดอนรวก", "ห้วยด้วน", "ลำลูกบัว"], "บางเลน": ["บางเลน", "บางปลา", "บางหลวง", "บางภาษี", "บางระกำ", "บางไทรป่า", "หินมูล", "ไทรงาม", "ดอนตูม", "นิลเพชร", "บัวปากท่า", "คลองนกกระทุง", "นราภิรมย์", "ลำพญา", "ไผ่หูช้าง"], "สามพราน": ["ท่าข้าม", "ทรงคนอง", "หอมเกร็ด", "บางกระทึก", "บางเตย", "สามพราน", "บางช้าง", "ไร่ขิง", "ท่าตลาด", "กระทุ่มล้ม", "คลองใหม่", "ตลาดจินดา", "คลองจินดา", "ยายชา", "บ้านใหม่", "อ้อมใหญ่"], "พุทธมณฑล": ["ศาลายา", "คลองโยง", "มหาสวัสดิ์"]}, "สมุทรสาคร": {"เมืองสมุทรสาคร": ["มหาชัย", "ท่าฉลอม", "โกรกกราก", "บ้านบ่อ", "บางโทรัด", "กาหลง", "นาโคก", "ท่าจีน", "นาดี", "ท่าทราย", "คอกกระบือ", "บางน้ำจืด", "พันท้ายนรสิงห์", "โคกขาม", "บ้านเกาะ", "บางกระเจ้า", "บางหญ้าแพรก", "ชัยมงคล"], "กระทุ่มแบน": ["ตลาดกระทุ่มแบน", "อ้อมน้อย", "ท่าไม้", "สวนหลวง", "บางยาง", "คลองมะเดื่อ", "หนองนกไข่", "ดอนไก่ดี", "แคราย", "ท่าเสา"], "บ้านแพ้ว": ["บ้านแพ้ว", "หลักสาม", "ยกกระบัตร", "โรงเข้", "หนองสองห้อง", "หนองบัว", "หลักสอง", "เจ็ดริ้ว", "คลองตัน", "อำแพง", "สวนส้ม", "เกษตรพัฒนา"]}, "สมุทรสงคราม": {"เมืองสมุทรสงคราม": ["แม่กลอง", "บางขันแตก", "ลาดใหญ่", "บ้านปรก", "บางแก้ว", "ท้ายหาด", "แหลมใหญ่", "คลองเขิน", "คลองโคน", "นางตะเคียน", "บางจะเกร็ง"], "บางคนที": ["กระดังงา", "บางสะแก", "บางยี่รงค์", "โรงหีบ", "บางคนที", "ดอนมะโนรา", "บางพรม", "บางกุ้ง", "จอมปลวก", "บางนกแขวก", "ยายแพง", "บางกระบือ", "บ้านปราโมทย์"], "อัมพวา": ["อัมพวา", "สวนหลวง", "ท่าคา", "วัดประดู่", "เหมืองใหม่", "บางช้าง", "แควอ้อม", "ปลายโพงพาง", "บางแค", "แพรกหนามแดง", "ยี่สาร", "บางนางลี่"]}, "เพชรบุรี": {"เมืองเพชรบุรี": ["ท่าราบ", "คลองกระแชง", "บางจาน", "นาพันสาม", "ธงชัย", "บ้านกุ่ม", "หนองโสน", "ไร่ส้ม", "เวียงคอย", "บางจาก", "บ้านหม้อ", "ต้นมะม่วง", "ช่องสะแก", "นาวุ้ง", "สำมะโรง", "โพพระ", "หาดเจ้าสำราญ", "หัวสะพาน", "ต้นมะพร้าว", "วังตะโก", "โพไร่หวาน", "ดอนยาง", "หนองขนาน", "หนองพลับ"], "เขาย้อย": ["เขาย้อย", "สระพัง", "บางเค็ม", "ทับคาง", "หนองปลาไหล", "หนองปรง", "หนองชุมพล", "ห้วยโรง", "ห้วยท่าช้าง", "หนองชุมพลเหนือ"], "หนองหญ้าปล้อง": ["หนองหญ้าปล้อง", "ยางน้ำกลัดเหนือ", "ยางน้ำกลัดใต้", "ท่าตะคร้อ"], "ชะอำ": ["ชะอำ", "บางเก่า", "นายาง", "เขาใหญ่", "หนองศาลา", "ห้วยทรายเหนือ", "ไร่ใหม่พัฒนา", "สามพระยา", "ดอนขุนห้วย"], "ท่ายาง": ["ท่ายาง", "ท่าคอย", "ยางหย่อง", "หนองจอก", "มาบปลาเค้า", "ท่าไม้รวก", "วังไคร้", "กลัดหลวง", "ปึกเตียน", "เขากระปุก", "ท่าแลง", "บ้านในดง"], "บ้านลาด": ["บ้านลาด", "บ้านหาด", "บ้านทาน", "ตำหรุ", "สมอพลือ", "ไร่มะขาม", "ท่าเสน", "หนองกระเจ็ด", "หนองกะปุ", "ลาดโพธิ์", "สะพานไกร", "ไร่โคก", "โรงเข้", "ไร่สะท้อน", "ห้วยข้อง", "ท่าช้าง", "ถ้ำรงค์", "ห้วยลึก"], "บ้านแหลม": ["บ้านแหลม", "บางขุนไทร", "ปากทะเล", "บางแก้ว", "แหลมผักเบี้ย", "บางตะบูน", "บางตะบูนออก", "บางครก", "ท่าแร้ง", "ท่าแร้งออก"], "แก่งกระจาน": ["แก่งกระจาน", "สองพี่น้อง", "วังจันทร์", "ป่าเด็ง", "พุสวรรค์", "ห้วยแม่เพรียง"]}, "ประจวบคีรีขันธ์": {"เมืองประจวบคีรีขันธ์": ["ประจวบคีรีขันธ์", "เกาะหลัก", "คลองวาฬ", "ห้วยทราย", "อ่าวน้อย", "บ่อนอก"], "กุยบุรี": ["กุยบุรี", "กุยเหนือ", "เขาแดง", "ดอนยายหนู", "สามกระทาย", "หาดขาม"], "ทับสะแก": ["ทับสะแก", "อ่างทอง", "นาหูกวาง", "เขาล้าน", "ห้วยยาง", "แสงอรุณ"], "บางสะพาน": ["กำเนิดนพคุณ", "พงศ์ประศาสน์", "ร่อนทอง", "ธงชัย", "ชัยเกษม", "ทองมงคล", "แม่รำพึง"], "บางสะพานน้อย": ["ปากแพรก", "บางสะพาน", "ทรายทอง", "ช้างแรก", "ไชยราช"], "ปราณบุรี": ["ปราณบุรี", "เขาน้อย", "ปากน้ำปราณ", "หนองตาแต้ม", "วังก์พง", "เขาจ้าว"], "หัวหิน": ["หัวหิน", "หนองแก", "หินเหล็กไฟ", "หนองพลับ", "ทับใต้", "ห้วยสัตว์ใหญ่", "บึงนคร"], "สามร้อยยอด": ["สามร้อยยอด", "ศิลาลอย", "ไร่เก่า", "ศาลาลัย", "ไร่ใหม่"]}};
@@ -311,6 +311,8 @@ const fuels = () => (S.settings?.fuels?.length ? S.settings.fuels : DEFAULT_FUEL
 const criteria = () => (Array.isArray(S.settings?.criteria) ? S.settings.criteria : DEFAULT_CRITERIA);
 const unitName = () => S.settings?.unitName || 'ศูนย์พิสูจน์หลักฐาน 7';
 const casePrefix = () => S.settings?.casePrefix || 'SCDC7';
+const DEFAULT_FOOTNOTE = '-หมายเหตุ ผลการปฏิบัติการทั้งหมดได้ลงระบบ ศปนม.ตร. เรียบร้อยแล้ว และกรณีผลการตรวจสอบไม่ได้คุณภาพได้แนบเอกสารผลการตรวจด้วยแล้ว';
+const reportFootnote = () => S.settings?.reportFootnote || DEFAULT_FOOTNOTE;
 const fuelDef = name => fuels().find(f => f.name === name)
   || { name, family: /diesel|ดีเซล/i.test(name || '') ? 'diesel' : 'gasoline', tests: /diesel|ดีเซล/i.test(name || '') ? DIESEL_TESTS : GASOLINE_TESTS };
 
@@ -821,6 +823,8 @@ function viewCase(view, id) {
         <dt>สถานีบริการ</dt><dd>${esc(c.station || '—')}</dd>
         <dt>ที่ตั้ง</dt><dd>${esc(placeText(c) || '—')}</dd>
         <dt>พิกัด</dt><dd>${mapLink(c.location)}</dd>
+        <dt>รูปแบบการตรวจ</dt><dd>${esc(c.mode === 'joint' ? 'ตรวจร่วมกับ ' + (c.jointAgency || 'หน่วยอื่น') : 'สุ่มตรวจโดยชุดปฏิบัติการ')} · ${esc(c.siteType || 'สถานีบริการ')}</dd>
+        ${c.reportNote ? `<dt>หมายเหตุในรายงาน</dt><dd>${esc(c.reportNote)}</dd>` : ''}
         <dt>ผู้เก็บตัวอย่าง</dt><dd>${esc(c.collector || c.createdByName || '—')}</dd>
         ${c.note ? `<dt>หมายเหตุ</dt><dd>${esc(c.note)}</dd>` : ''}
       </dl>
@@ -1000,6 +1004,7 @@ function viewStats(view) {
       <div><b>${cases.filter(c => (c.status || STATUS.WAIT) === STATUS.WAIT).length}</b><span>เคสรอผล</span></div>
       <div class="${failSamples.length ? 'alert' : ''}"><b>${failSamples.length}</b><span>ตัวอย่างไม่เป็นไปตามเกณฑ์</span></div>
     </div>
+    ${reportCard()}
     <section class="card">
       <div class="row between"><h2>รายเดือน</h2><button class="btn sm" id="csv-month">ส่งออก CSV</button></div>
       <div class="tbl-wrap"><table class="stats">
@@ -1027,6 +1032,7 @@ function viewStats(view) {
       return `<li><a href="#case-${esc(s.caseId)}"><span class="mono">${esc(s.caseNo)}</span> #${s.seq} ${esc(s.fuel)} — ${sampleFails(s).map(f => `${esc(TESTS[f.test]?.label)} ${fmtNum(f.value, TESTS[f.test]?.step)} ${f.state === 'low' ? '▼' : '▲'}`).join(', ')}<br><span class="small muted">${esc(c?.station || '')}</span></a></li>`;
     }).join('')}</ul></section>` : ''}`;
   bindYear(view);
+  bindReportCard();
   $('#csv-month').addEventListener('click', () => {
     const rows = [['เดือน', 'เคส', 'ตัวอย่าง', ...fuelNames, 'รอผล', 'ไม่เป็นไปตามเกณฑ์']];
     mKeys.forEach(k => { const r = months[k]; rows.push([thMonth(k), r.cases, r.samples, ...fuelNames.map(f => r.fuels[f] || 0), r.wait, r.fail]); });
@@ -1138,6 +1144,8 @@ function mapPicker(el, loc, onPick) {
 
 // ---------------------------------------------------------------- ฟอร์ม (แผ่นเลื่อนขึ้น)
 const CASE_PHOTO_LABELS = ['ภาพสถานีบริการ', 'ภาพหัวจ่าย/ตู้จ่าย', 'ภาพภาชนะและฉลาก', 'ภาพการปิดผนึก', 'อื่น ๆ'];
+const SITE_TYPES = ['สถานีบริการ', 'สถานที่เก็บน้ำมันเชื้อเพลิง', 'รถบรรทุกขนส่งน้ำมัน', 'อื่น ๆ'];
+const MODES = { random: 'สุ่มตรวจโดยชุดปฏิบัติการ', joint: 'ตรวจร่วมกับหน่วยอื่น' };
 const CUSTODY_ACTIONS = ['ส่งมอบ', 'รับมอบ', 'เปิดผนึกเพื่อตรวจ', 'ปิดผนึกใหม่', 'ส่งคืน/จัดเก็บ', 'ทำลาย'];
 const optionList = (arr, sel) => arr.map(v => `<option ${v === sel ? 'selected' : ''}>${esc(v)}</option>`).join('');
 const go = hash => { if (location.hash === hash) render(); else location.hash = hash; };
@@ -1182,6 +1190,14 @@ function openCaseForm(id) {
         <div class="photo-add row"><select id="ph-label" aria-label="ประเภทภาพ">${optionList(CASE_PHOTO_LABELS, CASE_PHOTO_LABELS[0])}</select>
           ${photoButtons('data-case-file', { multiple: true })}</div>
         <small class="muted">ระบบย่อภาพและคำนวณค่า SHA-256 ของไฟล์ที่จัดเก็บ</small></div>
+      <fieldset class="gps"><legend>ข้อมูลสำหรับรายงานประจำเดือน</legend>
+        <div class="grid2">
+          <label class="field"><span>รูปแบบการตรวจ</span><select name="mode" id="sel-mode">${Object.entries(MODES).map(([k, v]) => `<option value="${k}" ${(c?.mode || 'random') === k ? 'selected' : ''}>${v}</option>`).join('')}</select></label>
+          <label class="field"><span>ประเภทที่ตรวจสอบ</span><select name="siteType">${optionList(SITE_TYPES.concat(c?.siteType && !SITE_TYPES.includes(c.siteType) ? [c.siteType] : []), c?.siteType || SITE_TYPES[0])}</select></label>
+        </div>
+        <label class="field" id="joint-field" ${(c?.mode || 'random') === 'joint' ? '' : 'hidden'}><span>หน่วยงานร่วมปฏิบัติ</span><input name="jointAgency" value="${esc(c?.jointAgency || '')}" placeholder="เช่น สำนักงานสรรพสามิตภาคที่ 7"></label>
+        <label class="field"><span>หมายเหตุในรายงาน <small class="muted">(ไม่บังคับ)</small></span><textarea name="reportNote" rows="2" placeholder="เช่น ผลการดำเนินการของหน่วยงานร่วม">${esc(c?.reportNote || '')}</textarea></label>
+      </fieldset>
       <label class="field"><span>ผู้เก็บตัวอย่าง</span><input name="collector" value="${esc(c?.collector || S.member.name)}"></label>
       <label class="field"><span>หมายเหตุ</span><textarea name="note" rows="2">${esc(c?.note || '')}</textarea></label>
       <button class="btn primary block" type="submit">${c ? 'บันทึกการแก้ไข' : 'บันทึกเคส แล้วเพิ่มตัวอย่าง'}</button>
@@ -1195,6 +1211,7 @@ function openCaseForm(id) {
   sd.addEventListener('change', () => fillSub());
   form.date.addEventListener('change', () => { if (form.caseNo.dataset.auto && form.date.value) form.caseNo.value = nextCaseNo(S.cases, casePrefix(), form.date.value).caseNo; });
   form.caseNo.addEventListener('input', () => { delete form.caseNo.dataset.auto; });
+  $('#sel-mode', sh.el).addEventListener('change', e => { $('#joint-field', sh.el).hidden = e.target.value !== 'joint'; });
 
   const setLoc = (lat, lng, extra = {}) => {
     form.lat.value = lat; form.lng.value = lng;
@@ -1251,6 +1268,8 @@ function openCaseForm(id) {
       ...base, caseNo, seq: parseCaseNo(caseNo)?.seq ?? null, date: fd.date, station: fd.station.trim(),
       province: fd.province || null, district: fd.district || null, subdistrict: fd.subdistrict || null,
       location, collector: fd.collector.trim() || S.member.name, note: fd.note.trim() || null,
+      mode: fd.mode === 'joint' ? 'joint' : 'random', siteType: fd.siteType || SITE_TYPES[0],
+      jointAgency: fd.mode === 'joint' ? (fd.jointAgency || '').trim() || null : null, reportNote: (fd.reportNote || '').trim() || null,
       photos: d.photos.map(photoRef),
     });
     const ops = [{ col: 'cases', id: d.id, data: after }, ...photoOps(d.photos, d.id, null)];
@@ -1458,6 +1477,12 @@ function viewSettings(view, update) {
       <form id="unit-form" class="form">
         <label class="field"><span>ชื่อหน่วยงาน (แสดงบนหัวแอปและรายงาน)</span><input name="unitName" value="${esc(unitName())}"></label>
         <label class="field"><span>คำนำหน้าเลขเคส</span><input name="casePrefix" class="mono" value="${esc(casePrefix())}" pattern="[A-Za-z0-9]+"></label>
+        <h3>รายงานประจำเดือน (Excel)</h3>
+        <label class="field"><span>ชื่อชุดปฏิบัติการในหัวรายงาน</span><input name="reportTeam" value="${esc(S.settings?.reportTeam || '')}" placeholder="เช่น ชป.ตส.ที่ 7"></label>
+        <label class="field"><span>ผู้ตรวจรับรอง: ยศ ชื่อ สกุล</span><input name="signerRankName" value="${esc(S.settings?.signerRankName || '')}" placeholder="เช่น พ.ต.อ. ชื่อ สกุล"></label>
+        <label class="field"><span>ชื่อในวงเล็บใต้ลายมือชื่อ</span><input name="signerName" value="${esc(S.settings?.signerName || '')}" placeholder="เช่น ชื่อ สกุล"></label>
+        <label class="field"><span>ตำแหน่ง</span><input name="signerPosition" value="${esc(S.settings?.signerPosition || '')}" placeholder="เช่น นวท.(สบ 4) ... /หน.ชป.ตส.ที่ 7"></label>
+        <label class="field"><span>ข้อความหมายเหตุท้ายตาราง</span><textarea name="reportFootnote" rows="2">${esc(reportFootnote())}</textarea></label>
         <button class="btn primary" type="submit">บันทึก</button>
       </form></section>
     <section class="card"><h2>ผู้ใช้งาน</h2><div id="members"><p class="muted small">กำลังโหลด…</p></div>
@@ -1501,7 +1526,9 @@ function viewSettings(view, update) {
     e.preventDefault();
     const fd = Object.fromEntries(new FormData(e.target));
     if (!/^[A-Za-z0-9]+$/.test(fd.casePrefix.trim())) { toast('คำนำหน้าเลขเคสใช้ได้เฉพาะตัวอักษรอังกฤษและตัวเลข', 'error'); return; }
-    saveSettings({ unitName: fd.unitName.trim() || unitName(), casePrefix: fd.casePrefix.trim() }, 'แก้ไขข้อมูลหน่วยงาน');
+    saveSettings({ unitName: fd.unitName.trim() || unitName(), casePrefix: fd.casePrefix.trim(),
+      reportTeam: fd.reportTeam.trim(), signerRankName: fd.signerRankName.trim(), signerName: fd.signerName.trim(),
+      signerPosition: fd.signerPosition.trim(), reportFootnote: fd.reportFootnote.trim() }, 'แก้ไขข้อมูลหน่วยงานและรายงาน');
     updateBrand();
   });
   drawMembers();
@@ -1868,6 +1895,227 @@ function bindLegacyStatus() {
     } catch (err) { box.innerHTML = `<span class="bad-text">${esc(errText(err))}</span>`; }
   };
   $('#legacy-status-check').addEventListener('click', check);
+}
+
+// ---------------------------------------------------------------- รายงานสถิติประจำเดือน (Excel)
+// รูปแบบตามแบบรายงานของ ชป.ตส.: ชีต 1 สุ่มตรวจสถานีบริการ · ชีต 2 ตรวจร่วมกับหน่วยอื่น
+const FUEL_TH = {
+  'Gasohol 91': 'แก๊สโซฮอล์ 91', 'Gasohol 95': 'แก๊สโซฮอล์ 95', 'Gasohol (E20)': 'แก๊สโซฮอล์ E20', 'Gasohol (E85)': 'แก๊สโซฮอล์ E85',
+  'Diesel (B7)': 'ดีเซล', 'Diesel (B20)': 'ดีเซล B20',
+};
+const fuelThai = n => FUEL_TH[n] || n || '—';
+const REPORT_FONT = { name: 'TH SarabunPSK', size: 16 };
+const THIN = { style: 'thin', color: { argb: 'FF000000' } };
+const ALL_BORDERS = { top: THIN, left: THIN, bottom: THIN, right: THIN };
+
+// คุณภาพของตัวอย่าง: 'pass' | 'fail' | 'pending' (ยังไม่มีค่าที่เทียบเกณฑ์ได้)
+function sampleQuality(s) {
+  const ev = sampleEval(s).filter(e => e.state !== 'none');
+  if (!ev.length) return 'pending';
+  return ev.some(e => e.state !== 'pass') ? 'fail' : 'pass';
+}
+function failText(s) {
+  return sampleFails(s).map(f => `${TESTS[f.test]?.label || f.test} ${f.state === 'low' ? 'ต่ำกว่า' : 'สูงกว่า'}เกณฑ์`).join(', ');
+}
+function monthTitle(fromYm, toYm) {
+  const [fy, fm] = fromYm.split('-').map(Number), [ty, tm] = toYm.split('-').map(Number);
+  if (fromYm === toYm) return `ประจำเดือน ${TH_MONTHS_FULL[fm - 1]} พ.ศ. ${fy + 543}`;
+  if (fy === ty) return `ประจำเดือน ${TH_MONTHS_FULL[fm - 1]} – ${TH_MONTHS_FULL[tm - 1]} พ.ศ. ${fy + 543}`;
+  return `ประจำเดือน ${TH_MONTHS_FULL[fm - 1]} พ.ศ. ${fy + 543} – ${TH_MONTHS_FULL[tm - 1]} พ.ศ. ${ty + 543}`;
+}
+
+// รวมข้อมูลรายสถานี: 1 เคส = 1 ลำดับ, แยกแถวตามชนิดน้ำมัน
+function reportGroups(fromYm, toYm, mode) {
+  const cases = S.cases.filter(c => {
+    const ym = (c.date || '').slice(0, 7);
+    return ym >= fromYm && ym <= toYm && (c.mode === 'joint' ? 'joint' : 'random') === mode;
+  }).sort((a, b) => (a.date || '').localeCompare(b.date || '') || (a.caseNo || '').localeCompare(b.caseNo || ''));
+  return cases.map(c => {
+    const byFuel = new Map();
+    for (const s of samplesOf(c.id)) {
+      const k = fuelThai(s.fuel);
+      if (!byFuel.has(k)) byFuel.set(k, { fuel: k, n: 0, pass: 0, fail: 0, pending: 0, notes: [] });
+      const r = byFuel.get(k), q = sampleQuality(s);
+      r.n++; r[q]++;
+      if (q === 'fail') r.notes.push(failText(s));
+    }
+    const rows = [...byFuel.values()];
+    const notes = [];
+    for (const r of rows) {
+      const pre = rows.length > 1 ? `${r.fuel}: ` : '';
+      if (r.notes.length) notes.push(pre + [...new Set(r.notes)].join('; '));
+      if (r.pending) notes.push(`${pre}รอผลการตรวจ ${r.pending} ตัวอย่าง`);
+    }
+    if (c.reportNote) notes.push(c.reportNote);
+    return {
+      caseNo: c.caseNo, place: [c.station || '', placeText(c)].filter(Boolean).join('\n'),
+      agency: c.jointAgency || '', siteType: c.siteType || 'สถานีบริการ',
+      rows: rows.length ? rows : [{ fuel: '—', n: 0, pass: 0, fail: 0, pending: 0, notes: [] }],
+      note: notes.join('\n'),
+    };
+  });
+}
+
+function estLines(text, widthChars) {
+  // ประมาณจำนวนบรรทัดของ TH SarabunPSK 16: ราว 0.85 ตัวอักษรต่อหน่วยความกว้างคอลัมน์
+  return String(text || '').split('\n').reduce((n, line) => n + Math.max(1, Math.ceil(line.length / Math.max(4, widthChars * 0.75))), 0);
+}
+function styleCell(cell, { h = 'center', v = 'middle', wrap = true, border = true, bold = false } = {}) {
+  cell.font = { ...REPORT_FONT, bold };
+  cell.alignment = { horizontal: h, vertical: v, wrapText: wrap };
+  if (border) cell.border = ALL_BORDERS;
+}
+
+// สร้างหนึ่งชีตตามรูปแบบ; cols = นิยามคอลัมน์ (key, header, width, align, merge=รวมเซลล์ทุกแถวของสถานี)
+function buildSheet(wb, { name, title, period, cols, groups, emptyText }) {
+  const ws = wb.addWorksheet(name, {
+    pageSetup: { paperSize: 9, orientation: 'landscape', fitToPage: true, fitToWidth: 1, fitToHeight: 0,
+      margins: { left: 0.25, right: 0.25, top: 0.5, bottom: 0.5, header: 0.3, footer: 0.3 }, printTitlesRow: '1:3' },
+  });
+  const N = cols.length, last = ws.getColumn(N).letter;
+  cols.forEach((c, i) => { ws.getColumn(i + 1).width = c.width; });
+  ws.mergeCells(`A1:${last}1`); ws.getCell('A1').value = title; styleCell(ws.getCell('A1'), { wrap: false });
+  ws.mergeCells(`A2:${last}2`); ws.getCell('A2').value = period; styleCell(ws.getCell('A2'), { wrap: false });
+  ws.getRow(1).height = 24; ws.getRow(2).height = 24;
+  cols.forEach((c, i) => { const cell = ws.getCell(3, i + 1); cell.value = c.header; styleCell(cell); });
+  ws.getRow(3).height = 66;
+  let r = 4;
+  const firstData = r;
+  if (!groups.length) {
+    ws.mergeCells(r, 1, r, N); ws.getCell(r, 1).value = emptyText; styleCell(ws.getCell(r, 1));
+    for (let i = 2; i <= N; i++) ws.getCell(r, i).border = ALL_BORDERS;
+    ws.getRow(r).height = 24; r++;
+  }
+  groups.forEach((g, gi) => {
+    const k = g.rows.length, start = r;
+    g.rows.forEach((row, ri) => {
+      cols.forEach((c, ci) => {
+        const cell = ws.getCell(r, ci + 1);
+        if (!c.merge || ri === 0) cell.value = c.value(g, row, gi);
+        styleCell(cell, { h: c.align || 'center', v: c.valign || 'middle' });
+      });
+      r++;
+    });
+    cols.forEach((c, ci) => { if (c.merge && k > 1) ws.mergeCells(start, ci + 1, r - 1, ci + 1); });
+    // ความสูงแถวพอสำหรับข้อความที่ตัดบรรทัด
+    const need = Math.max(...cols.filter(c => c.merge).map(c => estLines(c.value(g, g.rows[0], gi), c.width)), 1) * 21 + 6;
+    const per = Math.max(24, Math.ceil(need / k));
+    for (let i = start; i < r; i++) ws.getRow(i).height = per;
+  });
+  // แถวรวม
+  const sumCols = cols.map((c, i) => (c.sum ? i + 1 : 0)).filter(Boolean);
+  const firstSum = sumCols[0];
+  ws.mergeCells(r, 1, r, firstSum - 1);
+  ws.getCell(r, 1).value = 'รวม';
+  for (let i = 1; i <= N; i++) styleCell(ws.getCell(r, i));
+  for (const ci of sumCols) {
+    const key = cols[ci - 1].sum;
+    const total = groups.reduce((t, g) => t + g.rows.reduce((u, row) => u + (row[key] || 0), 0), 0);
+    const L = ws.getColumn(ci).letter;
+    ws.getCell(r, ci).value = r > firstData ? { formula: `SUM(${L}${firstData}:${L}${r - 1})`, result: total } : total;
+  }
+  ws.getRow(r).height = 24;
+  r++;
+  // หมายเหตุท้ายตาราง
+  ws.mergeCells(r, 1, r, N); ws.getCell(r, 1).value = reportFootnote();
+  styleCell(ws.getCell(r, 1), { h: 'left', border: false, wrap: true }); ws.getRow(r).height = 24;
+  r += 2;
+  // ผู้ตรวจรับรอง
+  const sc = Math.max(2, Math.floor(N / 2)), ec = Math.min(N, sc + 2);
+  const lines = ['ตรวจแล้วถูกต้อง',
+    S.settings?.signerRankName || 'ลงชื่อ ..............................................',
+    `(${S.settings?.signerName || '..............................................'})`,
+    S.settings?.signerPosition || 'ตำแหน่ง ..............................................'];
+  for (const text of lines) {
+    ws.mergeCells(r, sc, r, ec); ws.getCell(r, sc).value = text;
+    styleCell(ws.getCell(r, sc), { border: false, wrap: false }); ws.getRow(r).height = 24; r++;
+  }
+  ws.pageSetup.printArea = `A1:${last}${r - 1}`;
+  return ws;
+}
+
+async function exportMonthlyExcel(fromYm, toYm) {
+  await loadScriptOnce('vendor/exceljs/exceljs.min.js');
+  const team = S.settings?.reportTeam ? ' ' + S.settings.reportTeam : '';
+  const period = monthTitle(fromYm, toYm);
+  const wb = new window.ExcelJS.Workbook();
+  wb.creator = S.member.name; wb.created = new Date();
+  const qty = [
+    { header: 'จำนวนตัวอย่าง\nที่ตรวจสอบ', width: 13.6, value: (g, r) => r.n, sum: 'n' },
+    { header: 'จำนวนตัวอย่าง\nที่ได้คุณภาพ', width: 13.3, value: (g, r) => r.pass, sum: 'pass' },
+    { header: 'จำนวนตัวอย่าง\nที่ไม่ได้คุณภาพ', width: 15.1, value: (g, r) => r.fail, sum: 'fail' },
+  ];
+  const random = reportGroups(fromYm, toYm, 'random'), joint = reportGroups(fromYm, toYm, 'joint');
+  buildSheet(wb, {
+    name: 'สุ่มตรวจสถานีบริการ', period, groups: random, emptyText: 'ไม่มีการออกสุ่มตรวจในช่วงเวลานี้',
+    title: `แบบรายงานผลการปฏิบัติกรณีออกสุ่มตรวจสอบสถานีบริการหรือสถานที่เก็บน้ำมันเชื้อเพลิง${team}`,
+    cols: [
+      { header: 'ลำดับ', width: 6, merge: true, value: (g, r, i) => i + 1 },
+      { header: 'ที่ตั้งสถานีบริการ', width: 57.4, merge: true, align: 'left', value: g => g.place },
+      { header: 'ชนิดน้ำมันที่\nตรวจสอบ', width: 18, align: 'left', value: (g, r) => r.fuel },
+      ...qty,
+      { header: 'ผลการตรวจสอบ\nและหมายเหตุ', width: 33.9, merge: true, value: g => g.note },
+    ],
+  });
+  buildSheet(wb, {
+    name: 'ตรวจร่วมกับหน่วยอื่น', period, groups: joint, emptyText: 'ไม่มีการตรวจร่วมกับหน่วยอื่นในช่วงเวลานี้',
+    title: `แบบรายงานผลการปฏิบัติการตรวจสอบคุณภาพน้ำมัน${team} กรณีปฏิบัติงานร่วมกับชุดปฏิบัติการของหน่วยอื่น`,
+    cols: [
+      { header: 'ลำดับ', width: 7, merge: true, value: (g, r, i) => i + 1 },
+      { header: 'หน่วยงานร่วมปฏิบัติ\n(ถ้ามี)', width: 18.3, merge: true, align: 'left', valign: 'top', value: g => g.agency },
+      { header: 'ประเภทที่ตรวจสอบ', width: 11.6, merge: true, align: 'left', valign: 'top', value: g => g.siteType },
+      { header: 'ที่ตั้งสถานีบริการ', width: 60.3, merge: true, align: 'left', valign: 'top', value: g => g.place },
+      { header: 'ชนิดน้ำมันที่ตรวจสอบ', width: 20.1, align: 'left', value: (g, r) => r.fuel },
+      ...qty,
+      { header: 'หมายเหตุ', width: 27.3, merge: true, value: g => g.note },
+    ],
+  });
+  const buf = await wb.xlsx.writeBuffer();
+  const [fy, fm] = fromYm.split('-').map(Number), [ty, tm] = toYm.split('-').map(Number);
+  const short = `${TH_MONTHS[fm - 1]}${fromYm === toYm ? '' : '-' + TH_MONTHS[tm - 1]}${String((ty + 543) % 100)}`.replace(/\./g, '');
+  const fname = `รายงานสถิติประจำเดือน${S.settings?.reportTeam ? '_' + S.settings.reportTeam : ''}_${short}.xlsx`.replace(/\s+/g, '');
+  const blob = new Blob([buf], { type: 'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet' });
+  const a = document.createElement('a');
+  a.href = URL.createObjectURL(blob); a.download = fname;
+  document.body.appendChild(a); a.click();
+  setTimeout(() => { URL.revokeObjectURL(a.href); a.remove(); }, 1500);
+  return { fname, random: random.length, joint: joint.length };
+}
+
+function reportCard() {
+  const months = [];
+  for (let m = 1; m <= 12; m++) months.push(`${S.year}-${String(m).padStart(2, '0')}`);
+  const withData = [...new Set(S.cases.map(c => (c.date || '').slice(0, 7)))].filter(Boolean).sort();
+  const now = todayISO().slice(0, 7);
+  const def = withData.includes(now) ? now : (withData[withData.length - 1] || (now.startsWith(String(S.year)) ? now : months[0]));
+  const opt = sel => months.map(m => `<option value="${m}" ${m === sel ? 'selected' : ''}>${thMonth(m)}${withData.includes(m) ? '' : ' (ไม่มีเคส)'}</option>`).join('');
+  return `<section class="card" id="report-card">
+    <h2>รายงานสถิติประจำเดือน (Excel)</h2>
+    <p class="small muted">ตามแบบรายงาน ชป.ตส.: ชีตสุ่มตรวจสถานีบริการ และชีตตรวจร่วมกับหน่วยอื่น นับ "ได้คุณภาพ/ไม่ได้คุณภาพ" จากการเทียบเกณฑ์ตามประกาศ ธพ.</p>
+    <div class="grid2">
+      <label class="field"><span>ตั้งแต่เดือน</span><select id="rep-from">${opt(def)}</select></label>
+      <label class="field"><span>ถึงเดือน</span><select id="rep-to">${opt(def)}</select></label>
+    </div>
+    <p class="small" id="rep-preview"></p>
+    <button class="btn primary" id="rep-go">ส่งออกไฟล์ Excel</button>
+    ${isAdmin() && !S.settings?.reportTeam ? '<p class="small warn-text">ยังไม่ได้ตั้งชื่อชุดปฏิบัติการและผู้ตรวจรับรอง (ตั้งค่า › หน่วยงาน)</p>' : ''}
+  </section>`;
+}
+function bindReportCard() {
+  const from = $('#rep-from'), to = $('#rep-to'); if (!from) return;
+  const preview = () => {
+    if (to.value < from.value) to.value = from.value;
+    const r = reportGroups(from.value, to.value, 'random'), j = reportGroups(from.value, to.value, 'joint');
+    const n = [...r, ...j].reduce((t, g) => t + g.rows.reduce((u, x) => u + x.n, 0), 0);
+    $('#rep-preview').textContent = `${monthTitle(from.value, to.value)}: สุ่มตรวจ ${r.length} แห่ง · ตรวจร่วม ${j.length} แห่ง · ${n} ตัวอย่าง`;
+  };
+  from.addEventListener('change', preview); to.addEventListener('change', preview); preview();
+  $('#rep-go').addEventListener('click', async ev => {
+    const b = ev.currentTarget; b.disabled = true; b.textContent = 'กำลังสร้างไฟล์…';
+    try { const res = await exportMonthlyExcel(from.value, to.value); toast(`ส่งออก ${res.fname} แล้ว`); }
+    catch (e) { toast('สร้างไฟล์ไม่สำเร็จ: ' + errText(e), 'error', 8000); }
+    finally { b.disabled = false; b.textContent = 'ส่งออกไฟล์ Excel'; }
+  });
 }
 
 // ---------------------------------------------------------------- เข้าสู่ระบบ / ผู้ดูแลคนแรก / คำเชิญ

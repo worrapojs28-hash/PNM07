@@ -25,7 +25,8 @@ const ok = (cond, msg) => { console.log((cond ? '  ✓ ' : '  ✗ ') + msg); if 
 
 (async () => {
   await new Promise(r => server.listen(8790, r));
-  const browser = await chromium.launch();
+  // ใช้ locale UTF-8 เพื่อให้ชื่อไฟล์ภาษาไทยที่ดาวน์โหลดไม่ถูกเปลี่ยนเป็น "download"
+  const browser = await chromium.launch({ env: { ...process.env, LANG: 'C.UTF-8', LC_ALL: 'C.UTF-8' } });
   const ctx = await browser.newContext({ ...devices['iPhone 13'], viewport: { width: 390, height: 844 }, geolocation: { latitude: 13.8199, longitude: 100.0621 }, permissions: ['geolocation'], serviceWorkers: 'block' });
   const errors = [];
   await ctx.route('https://www.gstatic.com/firebasejs/**', r => {
@@ -376,6 +377,43 @@ json.dump({'format': 'pnm07-legacy/2', 'source': 'fixture', 'range': ['2025-07-0
   await p.waitForFunction(() => document.querySelector('#legacy-status-out').textContent.includes('ทั้ง 2 เคสเป็น'));
   ok(await p.evaluate(() => { const c = window.__store.get('cases/legacy-c2'); return c.status === 'บันทึกผลแล้ว' && c.locked === true; }), 'เคสเดิมที่รอผลเปลี่ยนเป็นบันทึกผลแล้วและล็อก');
   ok(await p.evaluate(() => [...window.__store.values()].some(v => v.summary && v.summary.includes('ปิดเคสเดิมจาก AppSheet SCDC7-68-07-002'))), 'มีประวัติการแก้ไขของเคสที่ปิด');
+
+  console.log('10d) รายงานสถิติประจำเดือน (Excel)');
+  await p.goto(BASE + '#settings'); await p.waitForSelector('#unit-form');
+  await p.fill('#unit-form [name=reportTeam]', 'ชป.ตส.ที่ 7');
+  await p.fill('#unit-form [name=signerRankName]', 'พ.ต.อ. ผู้ตรวจ ทดสอบ');
+  await p.fill('#unit-form [name=signerName]', 'ผู้ตรวจ ทดสอบ');
+  await p.fill('#unit-form [name=signerPosition]', 'หน.ชป.ตส.ที่ 7');
+  await p.click('#unit-form button[type=submit]');
+  await p.waitForFunction(() => window.__store.get('meta/settings')?.reportTeam === 'ชป.ตส.ที่ 7');
+  // ทำให้เคสหนึ่งเป็นการตรวจร่วมกับหน่วยอื่น
+  await p.evaluate(() => {
+    const k = [...window.__store.keys()].find(k => k.startsWith('cases/') && window.__store.get(k).station === 'สถานีทดสอบ เม.ย.');
+    const c = window.__store.get(k); Object.assign(c, { mode: 'joint', jointAgency: 'สำนักงานสรรพสามิตภาคที่ 7', siteType: 'รถบรรทุกขนส่งน้ำมัน', reportNote: 'สรรพสามิตดำเนินการแล้ว' });
+    window.__store.set(k, c); window.__mockNotify();
+  });
+  await p.goto(BASE + '#stats'); await p.waitForSelector('#year');
+  await p.selectOption('#year', '2026'); await p.waitForSelector('#report-card');
+  await p.selectOption('#rep-from', '2026-04'); await p.selectOption('#rep-to', '2026-12');
+  ok((await p.textContent('#rep-preview')).includes('ตรวจร่วม 1 แห่ง'), 'ตัวอย่างก่อนส่งออก: ' + await p.textContent('#rep-preview'));
+  const [dl] = await Promise.all([p.waitForEvent('download', { timeout: 30000 }), p.click('#rep-go')]);
+  const xlsxPath = path.join(OUT, 'monthly-report.xlsx');
+  await dl.saveAs(xlsxPath);
+  ok(dl.suggestedFilename().endsWith('.xlsx'), 'ดาวน์โหลดไฟล์ ' + dl.suggestedFilename());
+  const check = require('child_process').execFileSync('python3', ['-I', '-c', `
+import openpyxl, sys, json
+wb = openpyxl.load_workbook(sys.argv[1])
+a, b = wb['สุ่มตรวจสถานีบริการ'], wb['ตรวจร่วมกับหน่วยอื่น']
+cells = lambda ws: [str(c.value) for r in ws.iter_rows() for c in r if c.value is not None]
+print(json.dumps({'sheets': wb.sheetnames, 'a': cells(a), 'b': cells(b), 'font': a['B4'].font.name, 'landscape': a.page_setup.orientation, 'merged': len(a.merged_cells.ranges)}, ensure_ascii=False))
+`, xlsxPath]).toString();
+  const X = JSON.parse(check);
+  const A = X.a.join('|'), Bj = X.b.join('|');
+  ok(A.includes('ชป.ตส.ที่ 7') && A.includes('ประจำเดือน เมษายน – ธันวาคม พ.ศ. 2569'), 'หัวรายงานมีชื่อชุดปฏิบัติการและช่วงเดือน');
+  ok(A.includes('แก๊สโซฮอล์ 95') && A.includes('ดีเซล') && A.includes('ค่า RON ต่ำกว่าเกณฑ์'), 'ชีตสุ่มตรวจ: ชนิดน้ำมันภาษาไทยและเหตุที่ไม่ได้คุณภาพ');
+  ok(A.includes('รวม') && A.includes('ตรวจแล้วถูกต้อง') && A.includes('(ผู้ตรวจ ทดสอบ)'), 'มีแถวรวมและผู้ตรวจรับรอง');
+  ok(Bj.includes('สำนักงานสรรพสามิตภาคที่ 7') && Bj.includes('รถบรรทุกขนส่งน้ำมัน') && Bj.includes('สรรพสามิตดำเนินการแล้ว'), 'ชีตตรวจร่วม: หน่วยงานร่วม ประเภท และหมายเหตุ');
+  ok(X.font === 'TH SarabunPSK' && X.landscape === 'landscape', 'ฟอนต์ TH SarabunPSK และกระดาษแนวนอน');
 
   console.log('11) ตรวจรวม');
   const denied = await p.evaluate(() => window.__denied);

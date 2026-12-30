@@ -26,6 +26,12 @@ function viewSettings(view, update) {
       <form id="unit-form" class="form">
         <label class="field"><span>ชื่อหน่วยงาน (แสดงบนหัวแอปและรายงาน)</span><input name="unitName" value="${esc(unitName())}"></label>
         <label class="field"><span>คำนำหน้าเลขเคส</span><input name="casePrefix" class="mono" value="${esc(casePrefix())}" pattern="[A-Za-z0-9]+"></label>
+        <h3>รายงานประจำเดือน (Excel)</h3>
+        <label class="field"><span>ชื่อชุดปฏิบัติการในหัวรายงาน</span><input name="reportTeam" value="${esc(S.settings?.reportTeam || '')}" placeholder="เช่น ชป.ตส.ที่ 7"></label>
+        <label class="field"><span>ผู้ตรวจรับรอง: ยศ ชื่อ สกุล</span><input name="signerRankName" value="${esc(S.settings?.signerRankName || '')}" placeholder="เช่น พ.ต.อ. ชื่อ สกุล"></label>
+        <label class="field"><span>ชื่อในวงเล็บใต้ลายมือชื่อ</span><input name="signerName" value="${esc(S.settings?.signerName || '')}" placeholder="เช่น ชื่อ สกุล"></label>
+        <label class="field"><span>ตำแหน่ง</span><input name="signerPosition" value="${esc(S.settings?.signerPosition || '')}" placeholder="เช่น นวท.(สบ 4) ... /หน.ชป.ตส.ที่ 7"></label>
+        <label class="field"><span>ข้อความหมายเหตุท้ายตาราง</span><textarea name="reportFootnote" rows="2">${esc(reportFootnote())}</textarea></label>
         <button class="btn primary" type="submit">บันทึก</button>
       </form></section>
     <section class="card"><h2>ผู้ใช้งาน</h2><div id="members"><p class="muted small">กำลังโหลด…</p></div>
@@ -69,7 +75,9 @@ function viewSettings(view, update) {
     e.preventDefault();
     const fd = Object.fromEntries(new FormData(e.target));
     if (!/^[A-Za-z0-9]+$/.test(fd.casePrefix.trim())) { toast('คำนำหน้าเลขเคสใช้ได้เฉพาะตัวอักษรอังกฤษและตัวเลข', 'error'); return; }
-    saveSettings({ unitName: fd.unitName.trim() || unitName(), casePrefix: fd.casePrefix.trim() }, 'แก้ไขข้อมูลหน่วยงาน');
+    saveSettings({ unitName: fd.unitName.trim() || unitName(), casePrefix: fd.casePrefix.trim(),
+      reportTeam: fd.reportTeam.trim(), signerRankName: fd.signerRankName.trim(), signerName: fd.signerName.trim(),
+      signerPosition: fd.signerPosition.trim(), reportFootnote: fd.reportFootnote.trim() }, 'แก้ไขข้อมูลหน่วยงานและรายงาน');
     updateBrand();
   });
   drawMembers();

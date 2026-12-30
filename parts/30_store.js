@@ -44,6 +44,8 @@ const fuels = () => (S.settings?.fuels?.length ? S.settings.fuels : DEFAULT_FUEL
 const criteria = () => (Array.isArray(S.settings?.criteria) ? S.settings.criteria : DEFAULT_CRITERIA);
 const unitName = () => S.settings?.unitName || 'ศูนย์พิสูจน์หลักฐาน 7';
 const casePrefix = () => S.settings?.casePrefix || 'SCDC7';
+const DEFAULT_FOOTNOTE = '-หมายเหตุ ผลการปฏิบัติการทั้งหมดได้ลงระบบ ศปนม.ตร. เรียบร้อยแล้ว และกรณีผลการตรวจสอบไม่ได้คุณภาพได้แนบเอกสารผลการตรวจด้วยแล้ว';
+const reportFootnote = () => S.settings?.reportFootnote || DEFAULT_FOOTNOTE;
 const fuelDef = name => fuels().find(f => f.name === name)
   || { name, family: /diesel|ดีเซล/i.test(name || '') ? 'diesel' : 'gasoline', tests: /diesel|ดีเซล/i.test(name || '') ? DIESEL_TESTS : GASOLINE_TESTS };
 

@@ -162,6 +162,8 @@ function viewCase(view, id) {
         <dt>สถานีบริการ</dt><dd>${esc(c.station || '—')}</dd>
         <dt>ที่ตั้ง</dt><dd>${esc(placeText(c) || '—')}</dd>
         <dt>พิกัด</dt><dd>${mapLink(c.location)}</dd>
+        <dt>รูปแบบการตรวจ</dt><dd>${esc(c.mode === 'joint' ? 'ตรวจร่วมกับ ' + (c.jointAgency || 'หน่วยอื่น') : 'สุ่มตรวจโดยชุดปฏิบัติการ')} · ${esc(c.siteType || 'สถานีบริการ')}</dd>
+        ${c.reportNote ? `<dt>หมายเหตุในรายงาน</dt><dd>${esc(c.reportNote)}</dd>` : ''}
         <dt>ผู้เก็บตัวอย่าง</dt><dd>${esc(c.collector || c.createdByName || '—')}</dd>
         ${c.note ? `<dt>หมายเหตุ</dt><dd>${esc(c.note)}</dd>` : ''}
       </dl>
@@ -341,6 +343,7 @@ function viewStats(view) {
       <div><b>${cases.filter(c => (c.status || STATUS.WAIT) === STATUS.WAIT).length}</b><span>เคสรอผล</span></div>
       <div class="${failSamples.length ? 'alert' : ''}"><b>${failSamples.length}</b><span>ตัวอย่างไม่เป็นไปตามเกณฑ์</span></div>
     </div>
+    ${reportCard()}
     <section class="card">
       <div class="row between"><h2>รายเดือน</h2><button class="btn sm" id="csv-month">ส่งออก CSV</button></div>
       <div class="tbl-wrap"><table class="stats">
@@ -368,6 +371,7 @@ function viewStats(view) {
       return `<li><a href="#case-${esc(s.caseId)}"><span class="mono">${esc(s.caseNo)}</span> #${s.seq} ${esc(s.fuel)} — ${sampleFails(s).map(f => `${esc(TESTS[f.test]?.label)} ${fmtNum(f.value, TESTS[f.test]?.step)} ${f.state === 'low' ? '▼' : '▲'}`).join(', ')}<br><span class="small muted">${esc(c?.station || '')}</span></a></li>`;
     }).join('')}</ul></section>` : ''}`;
   bindYear(view);
+  bindReportCard();
   $('#csv-month').addEventListener('click', () => {
     const rows = [['เดือน', 'เคส', 'ตัวอย่าง', ...fuelNames, 'รอผล', 'ไม่เป็นไปตามเกณฑ์']];
     mKeys.forEach(k => { const r = months[k]; rows.push([thMonth(k), r.cases, r.samples, ...fuelNames.map(f => r.fuels[f] || 0), r.wait, r.fail]); });
